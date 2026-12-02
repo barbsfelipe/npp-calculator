@@ -1781,6 +1781,7 @@
       const session = await getCurrentSession().catch(() => null);
       const liberado = session ? await hasAcessoLiberado(session.user.email) : false;
       if (liberado) {
+        await checkAccess(); // esconde "Teste grátis: faltam X dias"
         overlayPaywall.style.display = 'none';
         if ((await prefsGet(DISCLAIMER_KEY)) !== '1') { overlayDisclaimer.style.display = 'flex'; }
       } else {
@@ -2250,11 +2251,18 @@
       const session = await getCurrentSession().catch(() => null);
       if (!session) return;
 
+      // Vale também pra quem comprou durante o teste grátis (o paywall estava
+      // fechado) — abre o paywall só pra mostrar o andamento da confirmação.
+      const estavaNoTeste = trialInfo.style.display !== 'none';
+      overlayDisclaimer.style.display = 'none';
+      btnPaywallFechar.style.display = estavaNoTeste ? '' : 'none';
+      overlayPaywall.style.display = 'flex';
       showPaywallStatus('Confirmando seu pagamento...');
       for (let tentativa = 0; tentativa < 6; tentativa++) {
         await new Promise((r) => setTimeout(r, 2000));
         if (await hasAcessoLiberado(session.user.email)) {
           hidePaywallStatus();
+          await checkAccess(); // esconde "Teste grátis: faltam X dias"
           overlayPaywall.style.display = 'none';
           const accepted = await prefsGet(DISCLAIMER_KEY).catch(() => null);
           if (accepted !== '1') { overlayDisclaimer.style.display = 'flex'; }
@@ -2280,9 +2288,10 @@
           return null;
         });
         if (accepted !== '1') { overlayDisclaimer.style.display = 'flex'; }
-      } else {
-        try { await handleCheckoutReturn(); } catch (e) { console.warn('Falha ao confirmar volta do checkout:', e); }
       }
+      // Volta do Stripe: roda mesmo com acesso liberado pelo teste grátis
+      // (compra antes do fim do teste). Sem ?checkout na URL, não faz nada.
+      try { await handleCheckoutReturn(); } catch (e) { console.warn('Falha ao confirmar volta do checkout:', e); }
     })();
   </script>
   <!-- REF-POPOVER:DIV:BEGIN -->
