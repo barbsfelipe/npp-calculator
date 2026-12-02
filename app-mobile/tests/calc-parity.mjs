@@ -49,7 +49,7 @@ const OUTPUT_FIELDS = [
   '#volSe', '#volZn', '#volTE', '#volMVI', '#volGln',
   '#volTotal', '#somaComponentes', '#aguaDestilada',
   '#kcalTotais', '#aporteKcalKg', '#catDiva', '#osmolaridade',
-  '#kTotal', '#naTotal', '#concSolucao', '#relCaP', '#relGNKcalNP',
+  '#kTotal', '#naTotal', '#concSolucao', '#relCaP', '#relGNKcalNP', '#aaTotais',
 ];
 
 async function readOutputs(browser, filePath) {

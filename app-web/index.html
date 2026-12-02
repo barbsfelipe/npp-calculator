@@ -471,6 +471,7 @@
           <input id="volGln" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
+        <div id="avisoGln" class="field span-12 aviso-peso aviso-peso-alerta" style="display:none"></div>
       </div>
     </section>
 
@@ -546,6 +547,11 @@
           <label for="relGNKcalNP">Relação gN / Kcal não proteica (auto) <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
           <input id="relGNKcalNP" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">1 : X</span>
+        </div>
+        <div class="field span-3 unit-wrap">
+          <label for="aaTotais">Aminoácidos totais (auto)</label>
+          <input id="aaTotais" type="text" placeholder="—" readonly />
+          <span class="unit" aria-hidden="true">g/kg/dia</span>
         </div>
       </div>
     </section>
@@ -754,6 +760,7 @@
     const volMVI = document.getElementById('volMVI');
     const labelVolMVI = document.getElementById('labelVolMVI');
     const doseGln = document.getElementById('doseGln'), volGln = document.getElementById('volGln');
+    const avisoGln = document.getElementById('avisoGln'), aaTotais = document.getElementById('aaTotais');
 
     // Totais
     const volTotal = document.getElementById('volTotal');
@@ -797,6 +804,10 @@
 
     // ===== Cálculos =====
     const FACT_NACL10=1.7, FACT_NACL20=3.4, FACT_KCL10=1.34, FACT_KCL191=2.56, FACT_MG10=0.8, FACT_CAGLU10=0.5, FACT_ZN=230, FACT_SE=60, FACT_GLN=0.2, MG_PER_ML_P=31;
+    // Dipeptiven 20% (alanil-glutamina 200 mg/mL): osmolaridade teórica de bula
+    // 921 mOsm/L; nitrogênio 19,35% do dipeptídeo (C8H15N3O4, calculado — a bula
+    // não traz) — o fator 6,25 dos aminoácidos comuns subestimaria.
+    const GLN_MOSM_PER_ML=0.921, GLN_N_FRAC=0.1935;
     // Polivitamínico e Oligoelementos — dados por marca, verificados contra
     // bulário ANVISA / literatura científica (ver
     // docs/superpowers/specs/2026-09-15-marcas-polivitaminico-oligoelementos-design.md).
@@ -880,8 +891,9 @@
       updateAvisoPeso(P);
       if(!Number.isFinite(P) || P <= 0){
         [volH2O, volAA, volLIP, volG50, volNaCl10, volKCl10, volMg10, volCaGlu10, volP, volSe, volZn, volTE, volMVI, volGln, somaComponentes, aguaDestilada, volTotal,
-         kcalTotais, aporteKcalKg, catDiva, osmolaridade, kTotal, naTotal, concSolucao, relCaP, relGNKcalNP
+         kcalTotais, aporteKcalKg, catDiva, osmolaridade, kTotal, naTotal, concSolucao, relCaP, relGNKcalNP, aaTotais
         ].forEach(el => el.value = '');
+        avisoGln.style.display = 'none';
         return;
       }
       const PC = calcularPesoCalorico(P);
@@ -1026,18 +1038,42 @@
 
       // Osmolaridade estimada
       const A_g_L = (V_L>0) ? (gAA / V_L) : NaN;
+      // Glutamina (dipeptídeo) entra com a osmolaridade própria da bula (921
+      // mOsm/L do frasco), não pelo fator 8/g dos aminoácidos comuns.
+      const GlnOsm_L = (V_L>0 && Number.isFinite(GlnVol)) ? ((GlnVol*GLN_MOSM_PER_ML) / V_L) : 0;
       const G_g_L = (V_L>0) ? (gGLU / V_L) : NaN;
       const Na_mEq_L = (V_L>0) ? (Na_total_mEq / V_L) : NaN;
       const P_mg_L = (V_L>0 && Number.isFinite(mgP_for_ratio)) ? (mgP_for_ratio / V_L) : NaN;
       const osm = (Number.isFinite(A_g_L) && Number.isFinite(G_g_L) && Number.isFinite(Na_mEq_L) && Number.isFinite(P_mg_L))
-        ? (A_g_L*8 + G_g_L*7 + Na_mEq_L*2 + P_mg_L*0.2 - 50)
+        ? (A_g_L*8 + G_g_L*7 + Na_mEq_L*2 + P_mg_L*0.2 - 50 + GlnOsm_L)
         : NaN;
       osmolaridade.value = Number.isFinite(osm) ? f0(osm) : '';
 
       // Relação gN/Kcal não proteica -> 1 : X
       const kcalNP = kcalLIP + kcalGLU;
-      const relGN = (gAA>0) ? ((kcalNP*6.25)/gAA) : NaN;
+      // Nitrogênio total = aminoácidos (÷6,25) + dipeptídeo de glutamina (19,35% N).
+      const gGln = (Number.isFinite(dGln) && P>0) ? dGln*P : 0;
+      const gN_total = gAA/6.25 + gGln*GLN_N_FRAC;
+      const relGN = (gN_total>0) ? (kcalNP/gN_total) : NaN;
       relGNKcalNP.value = Number.isFinite(relGN) ? ('1 : ' + f1(relGN)) : '';
+
+      // Aminoácidos totais (g/kg/dia) = aminoácidos 10% + dipeptídeo de glutamina.
+      const dAAok = Number.isFinite(dAA) ? dAA : 0, dGlnOk = (Number.isFinite(dGln) && dGln>0) ? dGln : 0;
+      const aaTot = dAAok + dGlnOk;
+      aaTotais.value = (aaTot>0) ? f2(aaTot) : '';
+
+      // Alertas da glutamina (bula do Dipeptiven): dose máx 0,5 g/kg/dia
+      // (2,5 mL/kg); dipeptídeo até ~30% do total de aminoácidos; e junto com
+      // pelo menos 1 g/kg/dia de aminoácidos ALÉM do Dipeptiven.
+      const alertasGln = [];
+      if (dGlnOk > 0) {
+        if (dGlnOk > 0.5) alertasGln.push(`Glutamina acima da dose máxima da bula (0,5 g/kg/dia = 2,5 mL/kg/dia).`);
+        const pctGln = dGlnOk / aaTot * 100;
+        if (pctGln > 30) alertasGln.push(`Glutamina = ${f0(pctGln)}% dos aminoácidos totais — a bula recomenda no máximo ~30%.`);
+        if (dAAok < 1) alertasGln.push(`Aminoácidos abaixo de 1 g/kg/dia — a bula pede pelo menos 1 g/kg/dia de aminoácidos além da glutamina.`);
+      }
+      avisoGln.style.display = alertasGln.length ? '' : 'none';
+      avisoGln.innerHTML = alertasGln.map(t => '⚠ ' + t).join('<br>');
     }
 
       // REF-POPOVER:JS:BEGIN
@@ -1369,6 +1405,7 @@
         ['Concentração da solução (G%)', concSolucao.value, '%'],
         ['Relação Ca:P', relCaP.value, ''],
         ['Relação gN/Kcal NP', relGNKcalNP.value, ''],
+        ['Aminoácidos totais', aaTotais.value, 'g/kg/dia'],
       ].map(([k,v,u]) => linhaKV(k,v,u)).join('');
     }
 
