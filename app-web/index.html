@@ -182,7 +182,7 @@
     /* Print: mostrar apenas o conteúdo do resumo */
     @media print{
       @page{ size:A4; margin:10mm; }
-      #editor, #siteRodape, #topbar, #barraTotais{display:none !important;}
+      #editor, #siteRodape, #topbar{display:none !important;}
       body *{visibility: hidden !important;}
       #overlayResumo, #resumoCard, #resumoCard *{visibility: visible !important;}
       #overlayResumo{position: static; background: none; padding: 0; margin: 0;}
@@ -251,7 +251,7 @@
        (classes .par-dose/.par-res postas pelo JS em marcarParesDoseVolume). */
     :root{ --c-ard:#17242C; --c-teal:#2F6F6A; --c-teal2:#7FB3AE; --c-azul:#4C7BC4; --c-papel:#F4F6F7; --c-linha:#D9E0E2; --c-borda:#B9C5CA; --c-cinza:#5E6E75; }
     html, body{background:var(--c-papel)}
-    body{font-family:"Atkinson Hyperlegible", var(--font); color:#1C2A31; padding-bottom:76px}
+    body{font-family:"Atkinson Hyperlegible", var(--font); color:#1C2A31}
     #topbar{position:sticky; top:0; z-index:10000; background:var(--c-ard); color:#E8EFF0; display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:10px 20px}
     body:has(#overlayAuth[style*="flex"]) #topbar{display:none}
     #topbar .tb-marca{display:flex; align-items:center; gap:10px; font-size:17px}
@@ -272,6 +272,8 @@
     #editor .section-title{font-size:16px; font-weight:700; color:var(--c-ard); margin:0 0 2px}
     #editor label{font-size:13px; letter-spacing:0; color:#3A4A51}
     #editor input:not([readonly]), #editor select{border:1.5px solid var(--c-borda); border-radius:9px; font:inherit; font-size:16px; background:#fff; color:#1C2A31}
+    #editor input:not([readonly]), #editor select{box-sizing:border-box; height:40px; padding-top:4px; padding-bottom:4px}
+    #editor .unit-wrap > input:not([readonly]){padding-right:84px}
     #editor input:not([readonly]):focus, #editor select:focus{outline:none; border-color:var(--c-azul); box-shadow:0 0 0 3px rgba(76,123,196,.2)}
     #editor input:not([readonly])::placeholder{color:#A0ADB2}
 
@@ -290,28 +292,34 @@
     #editor .grid > .par-dose > label{font-size:14px; font-weight:700; color:#1C2A31}
     @media (max-width:640px){ #editor .grid > .par-dose{grid-column:span 7 !important} #editor .grid > .par-res{grid-column:span 5 !important} }
     #editor .grid > .par-res > label{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
-    #editor .grid > .par-res input[readonly]{height:44px}
+    #editor .grid > .par-res input[readonly]{height:40px}
+    #editor .grid > .par-dose input{height:40px; padding-top:6px; padding-bottom:6px}
+    /* Caixa da dose compacta, logo abaixo do nome (celular e computador) */
+    #editor .grid > .par-dose{grid-template-columns:minmax(0,72%) minmax(0,1fr)}
+    @media (max-width:640px){ #editor .grid > .par-dose{grid-template-columns:minmax(0,88%) minmax(0,1fr)} }
+
+    /* Menus de escolha (apresentação/fonte/marca/unidade): visual de "opção",
+       diferente da caixa branca de digitar valor */
+    #editor select{appearance:none; -webkit-appearance:none; background:#E9F0F0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232F6F6A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center; border:1.5px solid #E9F0F0; color:#17242C; font-weight:700; font-size:15px; padding-left:12px; padding-right:36px; width:auto; max-width:100%; min-width:min(100%, 260px); align-self:flex-start; cursor:pointer}
+    #editor select:hover{border-color:#C9DAD8}
+    #editor .field:has(> select) > label{font-size:12px; color:var(--c-cinza)}
+    #editor .grid > .par-dose > label{grid-column:1 / -1}
+    #editor .grid > .par-dose > input, #editor .grid > .par-dose > .unit{grid-column:1}
+    /* Totais: três números lado a lado */
+    @media (max-width:640px){ #editor #sec-totais .span-3{grid-column:span 4} #editor #sec-totais input[readonly]{font-size:16px} #editor #sec-totais label{font-size:12px} }
 
     /* Totais e Informativo: blocos de leitura */
     #editor #sec-info .field, #editor #sec-totais .field:has(> input[readonly]){border-top:1px solid #EEF1F2; padding-top:8px}
     #editor #sec-info input[readonly], #editor #sec-totais input[readonly]{font-size:18px}
     @media (max-width:640px){ #editor #sec-info .span-3{grid-column:span 6} #editor #cabecalho .span-3{grid-column:span 6} }
 
-    /* Barra fixa de totais */
+    #siteRodape{padding-top:8px}
+    #overlayResumo, #overlayHistorico, #overlayAcessoLiberado, #overlayDisclaimer, #overlayPaywall, #refPopover{font-family:var(--font)}
     #editor .calc-solto > .unit{display:none}
     #editor .calc-solto > input[readonly]{text-align:left; padding:4px 0}
     #editor .unid-rotulo{color:var(--c-cinza)}
     #end-actions button:not(.secondary){background:var(--c-teal)}
     #end-actions button:not(.secondary):hover{background:#275E5A}
-    #overlayResumo, #overlayHistorico, #overlayAcessoLiberado, #overlayDisclaimer, #overlayPaywall, #refPopover{font-family:var(--font)}
-    #barraTotais{position:fixed; left:0; right:0; bottom:0; z-index:9000; background:var(--c-ard); color:#fff; display:grid; grid-template-columns:repeat(3,1fr); padding:8px max(12px, calc((100vw - 210mm)/2)) calc(8px + env(safe-area-inset-bottom)); border-top:1px solid #33464F; font-variant-numeric:tabular-nums}
-    #barraTotais div{text-align:center; padding:2px 6px}
-    #barraTotais b{display:block; font-size:18px}
-    #barraTotais span{font-size:11px; color:#9FB2B8}
-    #btAguaWrap b{color:var(--c-teal2)}
-    #btAguaWrap.negativo b{color:#FFB4AB}
-    #btAguaWrap.negativo span{color:#FFB4AB}
-    #siteRodape{padding-top:8px}
   </style>
 </head>
 <body>
@@ -694,13 +702,6 @@
     <div id="salvarStatus" class="sub" style="display:none; margin-top:6px; text-align:right;"></div>
   </div>
 
-  <!-- Barra fixa de totais (espelha volTotal/somaComponentes/aguaDestilada) -->
-  <div id="barraTotais" aria-live="polite">
-    <div><b id="btVol">—</b><span>Volume total, mL</span></div>
-    <div><b id="btSoma">—</b><span>Soma, mL</span></div>
-    <div id="btAguaWrap"><b id="btAgua">—</b><span>Água destilada, mL</span></div>
-  </div>
-
   <!-- Rodapé: NPPCalc é um produto da PedPronto -->
   <footer id="siteRodape">
     <span>NPPCalc é um produto <a href="https://pedpronto.com" target="_blank" rel="noopener">PedPronto</a></span>
@@ -1046,18 +1047,6 @@
       }
     }
 
-    // Barra fixa de totais: espelha os três campos de totais. Chamada ao fim
-    // de cada calcVolumes() (inclusive no caminho de peso vazio).
-    function atualizarBarraTotais(){
-      const btVol = document.getElementById('btVol');
-      if (!btVol) return;
-      btVol.textContent = volTotal.value || '—';
-      document.getElementById('btSoma').textContent = somaComponentes.value || '—';
-      const negativa = aguaDestilada.classList.contains('output-negative');
-      document.getElementById('btAgua').textContent = negativa ? 'Excede' : (aguaDestilada.value || '—');
-      document.getElementById('btAguaWrap').querySelector('span').textContent = negativa ? 'Volume total estourado' : 'Água destilada, mL';
-      document.getElementById('btAguaWrap').classList.toggle('negativo', negativa);
-    }
     // Marca pares "dose editável + volume calculado" vizinhos, pra o CSS pôr
     // os dois na mesma linha e esconder o rótulo repetido do volume.
     (function marcarParesDoseVolume(){
@@ -1087,9 +1076,6 @@
     })();
 
     function calcVolumes(){
-      try { return calcVolumesInterno(); } finally { atualizarBarraTotais(); }
-    }
-    function calcVolumesInterno(){
       const P = parseNumberBR(pesoEl.value);
       updateAvisoPeso(P);
       if(!Number.isFinite(P) || P <= 0){
