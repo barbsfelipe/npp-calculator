@@ -9,4 +9,9 @@ window.NPP_CONFIG = {
   // create-checkout-session). Não tem chave pública de pagamento aqui:
   // a Edge Function usa a chave secreta do Stripe, guardada só no
   // ambiente do Supabase (Edge Functions → Secrets), nunca no cliente.
+  // Botão "Continuar com o Google" na tela de entrada. Só ligar (true)
+  // depois de ativar o provedor Google em Supabase → Authentication →
+  // Providers (com o Client ID/Secret do Google Cloud) — senão o botão
+  // aparece mas dá erro ao clicar.
+  googleLogin: false,
 };

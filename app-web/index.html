@@ -17,6 +17,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root{
       --fg:#111;--muted:#666;--line:#e6e6e6;--accent:#0b7;--bg:#fff;--pad:12px;--radius:12px;--gap:10px;
@@ -187,6 +190,52 @@
       .resumo-sec, .kv div{page-break-inside: avoid;}
       .resumo-actions{display:none}
     }
+
+    /* ===== Tela de entrada (opção "Órbita", dez/2026) =====
+       Tela cheia escura com as órbitas do ícone ao fundo. Tudo escopado em
+       #overlayAuth (IDs vencem o estilo global de button/input/label). */
+    #overlayAuth{
+      --a-bg:#17242C; --a-bg2:#22333D; --a-line:#33464F; --a-teal:#3F7F7A; --a-teal2:#7FB3AE;
+      --a-azul:#4C7BC4; --a-txt:#E8EFF0; --a-muted:#9FB2B8;
+      background:var(--a-bg); padding:0; align-items:flex-start; overflow-y:auto;
+      font-family:"Atkinson Hyperlegible", var(--font); color:var(--a-txt);
+    }
+    #overlayAuth #authCard{
+      position:relative; width:100%; max-width:420px; margin:0 auto; min-height:100%;
+      background:none; box-shadow:none; border-radius:0; max-height:none; overflow:visible;
+      padding:0 24px 28px; display:flex; flex-direction:column;
+    }
+    #overlayAuth .auth-orbitas{position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:520px; height:360px; pointer-events:none}
+    #overlayAuth .auth-topo{position:relative; height:240px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:20px; text-align:center}
+    #overlayAuth .auth-esfera{width:84px; height:84px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #A9C4EE, var(--a-azul) 55%, #2D4F86); display:grid; place-items:center; font-weight:700; font-size:22px; color:#fff; margin-bottom:14px; box-shadow:0 0 0 6px rgba(76,123,196,.12)}
+    #overlayAuth .auth-nome{font-size:24px; font-weight:700}
+    #overlayAuth .auth-nome, #overlayAuth .auth-desc, #overlayAuth h2, #overlayAuth #authSub{position:relative; text-shadow:0 0 6px var(--a-bg), 0 0 3px var(--a-bg), 0 0 1px var(--a-bg)}
+    #overlayAuth .auth-desc{font-size:14px; color:var(--a-muted); margin-top:4px}
+    #overlayAuth h2{position:relative; font-size:22px; margin:6px 0 4px; color:var(--a-txt)}
+    #overlayAuth #authSub{position:relative; font-size:14px; color:var(--a-muted); margin:0 0 20px; line-height:1.45}
+    #overlayAuth #authSub b{color:var(--a-teal2)}
+    #overlayAuth label{display:block; font-size:14px; font-weight:700; letter-spacing:0; color:#C9D6D9; margin-bottom:6px}
+    #overlayAuth input{width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:13px 14px; border-radius:10px; border:1.5px solid var(--a-line); background:var(--a-bg2); color:#fff}
+    #overlayAuth input::placeholder{color:#7F949A}
+    #overlayAuth input:focus{outline:none; border-color:var(--a-teal2); box-shadow:0 0 0 3px rgba(127,179,174,.25)}
+    #overlayAuth .auth-campo{margin-bottom:14px}
+    #overlayAuth .auth-senha{position:relative}
+    #overlayAuth .auth-senha input{padding-right:48px}
+    #overlayAuth #btnSenhaToggle{position:absolute; right:6px; top:50%; transform:translateY(-50%); margin:0; padding:8px; background:none; border:none; color:var(--a-muted); line-height:0}
+    #overlayAuth #btnSenhaToggle svg{width:20px; height:20px}
+    #overlayAuth #btnGoogle{width:100%; display:flex; align-items:center; justify-content:center; gap:10px; font:inherit; font-size:16px; font-weight:700; padding:13px; border-radius:10px; background:#fff; color:#1f1f1f; border:1.5px solid #747775}
+    #overlayAuth #btnGoogle svg{width:20px; height:20px}
+    #overlayAuth .auth-ou{display:flex; align-items:center; gap:12px; color:#7F949A; font-size:13px; margin:18px 0}
+    #overlayAuth .auth-ou::before, #overlayAuth .auth-ou::after{content:""; flex:1; height:1px; background:var(--a-line)}
+    #overlayAuth #btnAuthSubmit{width:100%; font:inherit; font-size:16px; font-weight:700; padding:14px; border-radius:10px; background:var(--a-teal2); color:var(--a-bg); margin-top:6px}
+    #overlayAuth #btnAuthForgot{color:var(--a-teal2); font-size:14px; margin:12px 0 0; text-decoration:none; font-weight:700}
+    #overlayAuth #authInfo{color:var(--a-teal2); font-size:14px; margin-top:12px; line-height:1.45}
+    #overlayAuth #authError{color:#FFB4AB; font-size:14px; margin-top:12px; line-height:1.45}
+    #overlayAuth #btnAuthToggle{margin-top:auto; padding-top:28px; background:none; border:none; color:var(--a-muted); font:inherit; font-size:14px; text-align:center; width:100%}
+    #overlayAuth #btnAuthToggle b{color:var(--a-teal2)}
+    #overlayAuth button:focus-visible{outline:3px solid var(--a-teal2); outline-offset:2px}
+    @media (min-height:820px){ #overlayAuth .auth-topo{height:280px} }
+    #accountBar .trial-info{color:#3F7F7A; font-weight:600}
   </style>
 </head>
 <body>
@@ -195,7 +244,7 @@
       <h1>Prescrição de Nutrição Parenteral (NPP)</h1>
       <div class="sub">Layout de prescrição hospitalar</div>
       <div id="accountBar" class="sub" style="display:none">
-        <span id="accountEmail"></span> · <button type="button" id="btnLogout" class="link-btn" style="display:inline; margin:0">Sair</button> · <button type="button" id="btnAdminAcesso" class="link-btn" style="display:none; margin:0">Gerenciar acesso liberado</button>
+        <span id="trialInfo" style="display:none"><span id="trialInfoTexto" class="trial-info"></span> · <button type="button" id="btnTrialComprar" class="link-btn" style="display:inline; margin:0">Comprar acesso vitalício</button> · </span><span id="accountEmail"></span> · <button type="button" id="btnLogout" class="link-btn" style="display:inline; margin:0">Sair</button> · <button type="button" id="btnAdminAcesso" class="link-btn" style="display:none; margin:0">Gerenciar acesso liberado</button>
       </div>
       <div class="bar" aria-hidden="true"></div>
 
@@ -642,31 +691,42 @@
     </div>
   </div>
 
-  <!-- Overlay Conta (criar conta / entrar) -->
+  <!-- Overlay Conta (criar conta / entrar) — layout "Órbita" -->
   <div id="overlayAuth" role="dialog" aria-modal="true" aria-labelledby="authTitulo">
     <div id="authCard">
+      <svg class="auth-orbitas" viewBox="0 0 520 360" fill="none" stroke="#3F7F7A" stroke-width="2.5" aria-hidden="true">
+        <ellipse cx="260" cy="200" rx="230" ry="50" transform="rotate(-16 260 200)" opacity=".55"/>
+        <ellipse cx="260" cy="200" rx="230" ry="50" transform="rotate(16 260 200)" opacity=".55"/>
+        <ellipse cx="260" cy="200" rx="40" ry="100" transform="rotate(10 260 200)" opacity=".3"/>
+        <circle cx="100" cy="121" r="6" fill="#E8EFF0" stroke="none"/><circle cx="436" cy="183" r="6" fill="#E8EFF0" stroke="none"/>
+      </svg>
+      <div class="auth-topo">
+        <div class="auth-esfera" aria-hidden="true">NPP</div>
+        <div class="auth-nome">NPPCalc</div>
+        <div class="auth-desc">Calculadora de nutrição parenteral</div>
+      </div>
       <h2 id="authTitulo">Entrar</h2>
-      <p class="sub">Use a mesma conta do app do celular — a assinatura vale para os dois.</p>
-      <div class="grid row" id="authEmailRow">
-        <div class="field span-12">
-          <label for="authEmail">E-mail</label>
-          <input id="authEmail" type="email" placeholder="voce@exemplo.com" />
+      <p id="authSub"></p>
+      <div id="authGoogleWrap">
+        <button type="button" id="btnGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button>
+        <div class="auth-ou">ou com e-mail</div>
+      </div>
+      <div class="auth-campo" id="authEmailRow">
+        <label for="authEmail">E-mail</label>
+        <input id="authEmail" type="email" autocomplete="email" placeholder="voce@hospital.com.br" />
+      </div>
+      <div class="auth-campo">
+        <label for="authPassword" id="authPasswordLabel">Senha</label>
+        <div class="auth-senha">
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="sua senha" />
+          <button type="button" id="btnSenhaToggle" aria-label="Mostrar senha" aria-pressed="false"></button>
         </div>
       </div>
-      <div class="grid row">
-        <div class="field span-12 unit-wrap">
-          <label for="authPassword" id="authPasswordLabel">Senha</label>
-          <input id="authPassword" type="password" placeholder="mínimo 6 caracteres" />
-          <button type="button" id="btnSenhaToggle" class="senha-toggle" aria-label="Mostrar senha" aria-pressed="false"></button>
-        </div>
-      </div>
+      <button type="button" id="btnAuthSubmit">Entrar</button>
       <button type="button" id="btnAuthForgot" class="link-btn">Esqueci minha senha</button>
-      <div id="authInfo" class="sub" style="display:none"></div>
-      <div id="authError" class="sub" style="color:var(--danger); display:none"></div>
-      <div class="resumo-actions">
-        <button type="button" class="secondary" id="btnAuthToggle">Criar conta nova</button>
-        <button type="button" id="btnAuthSubmit">Entrar</button>
-      </div>
+      <div id="authInfo" style="display:none"></div>
+      <div id="authError" style="display:none"></div>
+      <button type="button" id="btnAuthToggle"></button>
     </div>
   </div>
 
@@ -674,7 +734,7 @@
   <div id="overlayPaywall" role="dialog" aria-modal="true" aria-labelledby="paywallTitulo">
     <div id="paywallCard">
       <h2 id="paywallTitulo">Adquira o acesso vitalício</h2>
-      <p>Sua conta ainda não tem acesso liberado. Pagamento único, sem mensalidade — libera o uso da calculadora pra sempre.</p>
+      <p id="paywallTexto">Seu teste grátis de 7 dias terminou. Para continuar usando a calculadora, adquira o acesso vitalício: pagamento único, sem mensalidade.</p>
       <div id="paywallStatus" class="sub" style="color:var(--danger); display:none"></div>
       <div class="grid row">
         <div class="field span-12">
@@ -682,6 +742,7 @@
         </div>
       </div>
       <div class="resumo-actions">
+        <button type="button" class="secondary" id="btnPaywallFechar" style="display:none">Agora não</button>
         <button type="button" class="secondary" id="btnVerificarAssinatura">Já paguei — verificar de novo</button>
       </div>
     </div>
@@ -1476,19 +1537,50 @@
       authError.style.display = 'none';
       authInfo.style.display = 'none';
     }
+    const authSub = document.getElementById('authSub');
+    const authGoogleWrap = document.getElementById('authGoogleWrap');
+    const TRIAL_DIAS = 7;
     function setAuthMode(mode) {
       authMode = mode;
       authTitulo.textContent = mode === 'signup' ? 'Criar conta' : (mode === 'reset' ? 'Nova senha' : 'Entrar');
+      authSub.innerHTML = mode === 'signup'
+        ? '<b>7 dias grátis</b> a partir de hoje, sem cartão. Depois, acesso vitalício por R$49,90.'
+        : (mode === 'reset' ? 'Digite a nova senha da sua conta.' : 'Primeira vez aqui? Crie uma conta e use <b>7 dias grátis</b>.');
       authPasswordLabel.textContent = mode === 'reset' ? 'Nova senha' : 'Senha';
+      authPassword.placeholder = mode === 'login' ? 'sua senha' : 'mínimo 6 caracteres';
+      authPassword.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
       btnAuthSubmit.textContent = mode === 'signup' ? 'Criar conta' : (mode === 'reset' ? 'Salvar nova senha' : 'Entrar');
-      btnAuthToggle.textContent = mode === 'signup' ? 'Já tenho conta' : 'Criar conta nova';
-      authEmailRow.style.display = mode === 'reset' ? 'none' : 'grid';
-      btnAuthToggle.style.display = mode === 'reset' ? 'none' : 'inline-block';
+      btnAuthToggle.innerHTML = mode === 'signup' ? 'Já tem conta? <b>Entrar</b>' : 'Não tem conta? <b>Criar conta grátis</b>';
+      authEmailRow.style.display = mode === 'reset' ? 'none' : 'block';
+      btnAuthToggle.style.display = mode === 'reset' ? 'none' : 'block';
       btnAuthForgot.style.display = mode === 'login' ? 'block' : 'none';
+      // Login com Google só aparece quando o provedor estiver ligado no
+      // Supabase (config.js → googleLogin: true); senão daria erro ao clicar.
+      authGoogleWrap.style.display = (mode !== 'reset' && window.NPP_CONFIG && window.NPP_CONFIG.googleLogin) ? 'block' : 'none';
       hideAuthMessages();
     }
+    setAuthMode('login');
     btnAuthToggle.addEventListener('click', () => {
       setAuthMode(authMode === 'signup' ? 'login' : 'signup');
+    });
+    // Google: redireciona pro Google e volta pra esta mesma página já logado
+    // (o SDK lê a sessão da URL sozinho). Conta nova pelo Google também
+    // ganha os 7 dias — o teste conta de user.created_at.
+    document.getElementById('btnGoogle').addEventListener('click', async () => {
+      hideAuthMessages();
+      if (!supabaseClient) {
+        authError.textContent = 'Sem conexão — tente novamente mais tarde.';
+        authError.style.display = 'block';
+        return;
+      }
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin + window.location.pathname },
+      });
+      if (error) {
+        authError.textContent = traduzErroAuth(error.message);
+        authError.style.display = 'block';
+      }
     });
 
     // Olhinho: alterna a senha entre visível e oculta (pra conferir o que
@@ -1636,8 +1728,10 @@
         return;
       }
       if (!data.session) {
-        authError.textContent = 'Confirme seu e-mail antes de entrar.';
-        authError.style.display = 'block';
+        authInfo.textContent = authMode === 'signup'
+          ? 'Conta criada. Enviamos um link de confirmação para o seu e-mail — abra-o para começar os 7 dias grátis.'
+          : 'Confirme seu e-mail antes de entrar.';
+        authInfo.style.display = 'block';
         return;
       }
       overlayAuth.style.display = 'none';
@@ -1699,6 +1793,20 @@
     const accountBar = document.getElementById('accountBar');
     const accountEmail = document.getElementById('accountEmail');
     const btnLogout = document.getElementById('btnLogout');
+    const trialInfo = document.getElementById('trialInfo');
+    const trialInfoTexto = document.getElementById('trialInfoTexto');
+    const paywallTexto = document.getElementById('paywallTexto');
+    const btnPaywallFechar = document.getElementById('btnPaywallFechar');
+    const PAYWALL_TEXTO_FIM = paywallTexto.textContent;
+    // Durante o teste, o paywall abre por escolha da pessoa — então tem
+    // "Agora não" e um texto que não diz que o teste acabou.
+    document.getElementById('btnTrialComprar').addEventListener('click', () => {
+      paywallTexto.textContent = 'Garanta o acesso vitalício: pagamento único, sem mensalidade.';
+      btnPaywallFechar.style.display = '';
+      hidePaywallStatus();
+      overlayPaywall.style.display = 'flex';
+    });
+    btnPaywallFechar.addEventListener('click', () => { overlayPaywall.style.display = 'none'; });
     btnLogout.addEventListener('click', async () => {
       if (supabaseClient) {
         try { await supabaseClient.auth.signOut(); } catch (e) { console.warn('Erro ao sair:', e); }
@@ -1741,11 +1849,25 @@
       accountBar.style.display = 'block';
       btnAdminAcesso.style.display = (session.user.email === ADMIN_EMAIL) ? 'inline' : 'none';
       const liberado = await hasAcessoLiberado(session.user.email);
+      trialInfo.style.display = 'none';
       if (liberado) {
         overlayPaywall.style.display = 'none';
         return true;
       }
+      // Teste grátis: 7 dias a partir da criação da conta (user.created_at,
+      // definido pelo Supabase no cadastro — vale p/ e-mail e Google).
+      const criadoEm = Date.parse(session.user.created_at || '');
+      const msRestante = Number.isFinite(criadoEm) ? (criadoEm + TRIAL_DIAS*86400000 - Date.now()) : -1;
+      if (msRestante > 0) {
+        const dias = Math.ceil(msRestante / 86400000);
+        trialInfoTexto.textContent = dias === 1 ? 'Teste grátis: último dia' : `Teste grátis: faltam ${dias} dias`;
+        trialInfo.style.display = 'inline';
+        overlayPaywall.style.display = 'none';
+        return true;
+      }
       hidePaywallStatus();
+      paywallTexto.textContent = PAYWALL_TEXTO_FIM;
+      btnPaywallFechar.style.display = 'none';
       overlayPaywall.style.display = 'flex';
       return false;
     }
