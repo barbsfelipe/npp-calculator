@@ -182,7 +182,7 @@
     /* Print: mostrar apenas o conteúdo do resumo */
     @media print{
       @page{ size:A4; margin:10mm; }
-      #editor, #siteRodape{display:none !important;}
+      #editor, #siteRodape, #topbar, #barraTotais{display:none !important;}
       body *{visibility: hidden !important;}
       #overlayResumo, #resumoCard, #resumoCard *{visibility: visible !important;}
       #overlayResumo{position: static; background: none; padding: 0; margin: 0;}
@@ -244,16 +244,89 @@
     #overlayAuth button:focus-visible{outline:3px solid var(--a-teal2); outline-offset:2px}
     @media (min-height:820px){ #overlayAuth .auth-topo{height:280px} }
     #accountBar .trial-info{color:#3F7F7A; font-weight:600}
+
+    /* ===== Visual da calculadora (dez/2026, opção "Linha de prescrição") =====
+       Regra visual: caixa branca = você digita; texto verde sem caixa = a
+       calculadora gerou. Dose e volume de cada componente na mesma linha
+       (classes .par-dose/.par-res postas pelo JS em marcarParesDoseVolume). */
+    :root{ --c-ard:#17242C; --c-teal:#2F6F6A; --c-teal2:#7FB3AE; --c-azul:#4C7BC4; --c-papel:#F4F6F7; --c-linha:#D9E0E2; --c-borda:#B9C5CA; --c-cinza:#5E6E75; }
+    html, body{background:var(--c-papel)}
+    body{font-family:"Atkinson Hyperlegible", var(--font); color:#1C2A31; padding-bottom:76px}
+    #topbar{position:sticky; top:0; z-index:10000; background:var(--c-ard); color:#E8EFF0; display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:10px 20px}
+    body:has(#overlayAuth[style*="flex"]) #topbar{display:none}
+    #topbar .tb-marca{display:flex; align-items:center; gap:10px; font-size:17px}
+    #topbar .tb-esfera{width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #A9C4EE, var(--c-azul) 55%, #2D4F86); font-size:10px; font-weight:700; display:grid; place-items:center; color:#fff}
+    #topbar #accountBar{position:static; margin-left:auto; background:none; box-shadow:none; padding:0; border-radius:0; color:#9FB2B8; font-size:13px}
+    #topbar #accountBar:not([style*="none"]){display:flex !important; flex-wrap:wrap; align-items:center; gap:4px 16px}
+    #topbar #trialInfo:not([style*="none"]){display:inline-flex !important; gap:10px; align-items:center}
+    #topbar #accountBar .link-btn{color:var(--c-teal2); font-size:13px}
+    #topbar #accountBar .trial-info{color:var(--c-teal2)}
+    @media (max-width:640px){ #topbar{padding:10px 14px} #topbar #accountEmail{display:none} #topbar #accountBar{margin-left:0; flex-basis:100%} }
+
+    #editor.sheet{background:none; box-shadow:none; min-height:0; padding:16px 0 8px; width:min(210mm, 100%); box-sizing:border-box}
+    @media (max-width:940px){ #editor.sheet{padding:12px 12px 4px} }
+    #editor > header, #editor > section{background:#fff; border-radius:14px; padding:18px 20px 20px; margin-bottom:14px}
+    @media (max-width:640px){ #editor > header, #editor > section{padding:14px 14px 16px; border-radius:12px} }
+    #editor header h1{font-size:18px; margin:0}
+    #editor header > .sub, #editor header > .bar, #editor header > hr{display:none}
+    #editor .section-title{font-size:16px; font-weight:700; color:var(--c-ard); margin:0 0 2px}
+    #editor label{font-size:13px; letter-spacing:0; color:#3A4A51}
+    #editor input:not([readonly]), #editor select{border:1.5px solid var(--c-borda); border-radius:9px; font:inherit; font-size:16px; background:#fff; color:#1C2A31}
+    #editor input:not([readonly]):focus, #editor select:focus{outline:none; border-color:var(--c-azul); box-shadow:0 0 0 3px rgba(76,123,196,.2)}
+    #editor input:not([readonly])::placeholder{color:#A0ADB2}
+
+    /* Calculado: texto, não caixa */
+    #editor input[readonly]{border:none; background:transparent; box-shadow:none; color:var(--c-teal); font:inherit; font-weight:700; font-size:19px; text-align:right; padding:6px 30px 6px 0; font-variant-numeric:tabular-nums; cursor:default; min-width:0; width:100%; box-sizing:border-box}
+    #editor input[readonly]::placeholder{color:#C3CDD1; font-weight:400}
+    #editor input[readonly]:focus{outline:2px solid var(--c-teal2); outline-offset:2px}
+    #editor input[readonly].output-negative{color:#B3261E}
+    #editor .unit-wrap:has(> input[readonly]) .unit{margin-right:0; font-size:12px; color:var(--c-cinza); width:26px; text-align:left}
+    #editor > section, #editor > header{scroll-margin-top:64px}
+    #editor .unit-wrap .unit{font-size:12px}
+
+    /* Pares dose → volume: uma linha por componente */
+    #editor .grid > .par-dose{grid-column:span 8 !important}
+    #editor .grid > .par-res{grid-column:span 4 !important; align-self:end}
+    #editor .grid > .par-dose > label{font-size:14px; font-weight:700; color:#1C2A31}
+    @media (max-width:640px){ #editor .grid > .par-dose{grid-column:span 7 !important} #editor .grid > .par-res{grid-column:span 5 !important} }
+    #editor .grid > .par-res > label{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+    #editor .grid > .par-res input[readonly]{height:44px}
+
+    /* Totais e Informativo: blocos de leitura */
+    #editor #sec-info .field, #editor #sec-totais .field:has(> input[readonly]){border-top:1px solid #EEF1F2; padding-top:8px}
+    #editor #sec-info input[readonly], #editor #sec-totais input[readonly]{font-size:18px}
+    @media (max-width:640px){ #editor #sec-info .span-3{grid-column:span 6} #editor #cabecalho .span-3{grid-column:span 6} }
+
+    /* Barra fixa de totais */
+    #editor .calc-solto > .unit{display:none}
+    #editor .calc-solto > input[readonly]{text-align:left; padding:4px 0}
+    #editor .unid-rotulo{color:var(--c-cinza)}
+    #end-actions button:not(.secondary){background:var(--c-teal)}
+    #end-actions button:not(.secondary):hover{background:#275E5A}
+    #overlayResumo, #overlayHistorico, #overlayAcessoLiberado, #overlayDisclaimer, #overlayPaywall, #refPopover{font-family:var(--font)}
+    #barraTotais{position:fixed; left:0; right:0; bottom:0; z-index:9000; background:var(--c-ard); color:#fff; display:grid; grid-template-columns:repeat(3,1fr); padding:8px max(12px, calc((100vw - 210mm)/2)) calc(8px + env(safe-area-inset-bottom)); border-top:1px solid #33464F; font-variant-numeric:tabular-nums}
+    #barraTotais div{text-align:center; padding:2px 6px}
+    #barraTotais b{display:block; font-size:18px}
+    #barraTotais span{font-size:11px; color:#9FB2B8}
+    #btAguaWrap b{color:var(--c-teal2)}
+    #btAguaWrap.negativo b{color:#FFB4AB}
+    #btAguaWrap.negativo span{color:#FFB4AB}
+    #siteRodape{padding-top:8px}
   </style>
 </head>
 <body>
+  <!-- Barra superior (mesma identidade da tela de entrada) -->
+  <div id="topbar">
+    <div class="tb-marca"><span class="tb-esfera" aria-hidden="true">NPP</span><b>NPPCalc</b></div>
+    <div id="accountBar" class="sub" style="display:none">
+      <span id="trialInfo" style="display:none"><span id="trialInfoTexto" class="trial-info"></span><button type="button" id="btnTrialComprar" class="link-btn" style="display:inline; margin:0">Comprar acesso vitalício</button></span><span id="accountEmail"></span><button type="button" id="btnAdminAcesso" class="link-btn" style="display:none; margin:0">Gerenciar acesso liberado</button><button type="button" id="btnLogout" class="link-btn" style="display:inline; margin:0">Sair</button>
+    </div>
+  </div>
+
   <div class="sheet" role="document" aria-label="Prescrição de NPP" id="editor">
     <header>
       <h1>Prescrição de Nutrição Parenteral (NPP)</h1>
       <div class="sub">Layout de prescrição hospitalar</div>
-      <div id="accountBar" class="sub" style="display:none">
-        <span id="trialInfo" style="display:none"><span id="trialInfoTexto" class="trial-info"></span> · <button type="button" id="btnTrialComprar" class="link-btn" style="display:inline; margin:0">Comprar acesso vitalício</button> · </span><span id="accountEmail"></span> · <button type="button" id="btnLogout" class="link-btn" style="display:inline; margin:0">Sair</button> · <button type="button" id="btnAdminAcesso" class="link-btn" style="display:none; margin:0">Gerenciar acesso liberado</button>
-      </div>
       <div class="bar" aria-hidden="true"></div>
 
       <!-- Cabeçalho -->
@@ -278,7 +351,7 @@
           <span class="unit" aria-hidden="true">kg</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="pesoCalorico">Peso calórico (auto)</label>
+          <label for="pesoCalorico">Peso calórico</label>
           <input id="pesoCalorico" name="pesoCalorico" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">kcal</span>
         </div>
@@ -316,22 +389,22 @@
       <div class="section-title">Oferta hídrica & Macronutrientes</div>
       <div class="grid row" id="sec-macro">
         <div class="field span-3 unit-wrap">
-          <label for="doseH2O">Oferta hídrica (dose) <button type="button" class="ref-btn" data-ref="hidrica" aria-label="Ver referência">?</button></label>
+          <label for="doseH2O">Oferta hídrica <button type="button" class="ref-btn" data-ref="hidrica" aria-label="Ver referência">?</button></label>
           <input id="doseH2O" type="text" placeholder="0,0" inputmode="decimal" />
           <span class="unit" aria-hidden="true">ml/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volH2O">Volume hídrico (auto)</label>
+          <label for="volH2O">Volume hídrico</label>
           <input id="volH2O" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseAA">Aminoácidos 10% (dose) <button type="button" class="ref-btn" data-ref="aminoacidos" aria-label="Ver referência">?</button></label>
+          <label for="doseAA">Aminoácidos 10% <button type="button" class="ref-btn" data-ref="aminoacidos" aria-label="Ver referência">?</button></label>
           <input id="doseAA" type="text" placeholder="0,0" inputmode="decimal" />
           <span class="unit" aria-hidden="true">g/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volAA">Aminoácidos 10% (auto)</label>
+          <label for="volAA">Aminoácidos 10%</label>
           <input id="volAA" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -344,22 +417,22 @@
           <small class="notice">Mesma concentração (200 mg/mL) e valor calórico (2 kcal/mL) — a escolha só muda o nome exibido no resumo/impressão.</small>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseLIP">Lipídeos 20% (dose) <button type="button" class="ref-btn" data-ref="lipideos" aria-label="Ver referência">?</button></label>
+          <label for="doseLIP">Lipídeos 20% <button type="button" class="ref-btn" data-ref="lipideos" aria-label="Ver referência">?</button></label>
           <input id="doseLIP" type="text" placeholder="0,00" inputmode="decimal" />
           <span class="unit" aria-hidden="true">g/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volLIP">Lipídeos 20% (auto)</label>
+          <label for="volLIP">Lipídeos 20%</label>
           <input id="volLIP" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseG50">Glicose 50% (dose) <button type="button" class="ref-btn" data-ref="glicose" aria-label="Ver referência">?</button></label>
+          <label for="doseG50">Glicose 50% <button type="button" class="ref-btn" data-ref="glicose" aria-label="Ver referência">?</button></label>
           <input id="doseG50" type="text" placeholder="0,00" inputmode="decimal" />
           <span class="unit" aria-hidden="true">mg/kg/min</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volG50">Glicose 50% (auto)</label>
+          <label for="volG50">Glicose 50%</label>
           <input id="volG50" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -378,12 +451,12 @@
           </select>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseNaCl10">Cloreto de sódio (dose) <button type="button" class="ref-btn" data-ref="naK" aria-label="Ver referência">?</button></label>
+          <label for="doseNaCl10">Cloreto de sódio <button type="button" class="ref-btn" data-ref="naK" aria-label="Ver referência">?</button></label>
           <input id="doseNaCl10" type="text" placeholder="0,0" inputmode="decimal" />
           <span class="unit" aria-hidden="true">mEq/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volNaCl10">Cloreto de sódio (auto)</label>
+          <label for="volNaCl10">Cloreto de sódio</label>
           <input id="volNaCl10" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -395,22 +468,22 @@
           </select>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseKCl10">Cloreto de potássio (dose) <button type="button" class="ref-btn" data-ref="naK" aria-label="Ver referência">?</button></label>
+          <label for="doseKCl10">Cloreto de potássio <button type="button" class="ref-btn" data-ref="naK" aria-label="Ver referência">?</button></label>
           <input id="doseKCl10" type="text" placeholder="0,0" inputmode="decimal" />
           <span class="unit" aria-hidden="true">mEq/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volKCl10">Cloreto de potássio (auto)</label>
+          <label for="volKCl10">Cloreto de potássio</label>
           <input id="volKCl10" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseMg10">Sulfato de magnésio 10% (dose) <button type="button" class="ref-btn" data-ref="caPMg" aria-label="Ver referência">?</button></label>
+          <label for="doseMg10">Sulfato de magnésio 10% <button type="button" class="ref-btn" data-ref="caPMg" aria-label="Ver referência">?</button></label>
           <input id="doseMg10" type="text" placeholder="0,0" inputmode="decimal" />
           <span class="unit" aria-hidden="true">mEq/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volMg10">Sulfato de magnésio 10% (auto)</label>
+          <label for="volMg10">Sulfato de magnésio 10%</label>
           <input id="volMg10" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -423,12 +496,12 @@
           </select>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseCaGlu10">Gluconato de cálcio 10% (dose) <button type="button" class="ref-btn" data-ref="caPMg" aria-label="Ver referência">?</button></label>
+          <label for="doseCaGlu10">Gluconato de cálcio 10% <button type="button" class="ref-btn" data-ref="caPMg" aria-label="Ver referência">?</button></label>
           <input id="doseCaGlu10" type="text" placeholder="0,0" inputmode="decimal" />
           <span class="unit" id="unitCaGlu10" aria-hidden="true">mEq/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volCaGlu10">Gluconato de cálcio 10% (auto)</label>
+          <label for="volCaGlu10">Gluconato de cálcio 10%</label>
           <input id="volCaGlu10" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -449,12 +522,12 @@
           </select>
         </div>
         <div class="field span-3 unit-wrap" id="wrapDoseP" style="display:none">
-          <label for="dosePmgkg">Fósforo — dose <button type="button" class="ref-btn" data-ref="caPMg" aria-label="Ver referência">?</button></label>
+          <label for="dosePmgkg">Fósforo <button type="button" class="ref-btn" data-ref="caPMg" aria-label="Ver referência">?</button></label>
           <input id="dosePmgkg" type="text" placeholder="0" inputmode="numeric" />
           <span class="unit" id="unitDoseP" aria-hidden="true">mg/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap" id="wrapVolP" style="display:none">
-          <label for="volP">Fósforo — volume (auto)</label>
+          <label for="volP">Fósforo — volume</label>
           <input id="volP" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -466,22 +539,22 @@
       <div class="section-title">Micronutrientes — Traços & Vitaminas</div>
       <div class="grid row" id="sec-trace">
         <div class="field span-3 unit-wrap">
-          <label for="doseSe">Selênio (dose) <button type="button" class="ref-btn" data-ref="tracos" aria-label="Ver referência">?</button></label>
+          <label for="doseSe">Selênio <button type="button" class="ref-btn" data-ref="tracos" aria-label="Ver referência">?</button></label>
           <input id="doseSe" type="text" placeholder="0,0" inputmode="decimal" />
           <span class="unit" aria-hidden="true">mcg/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volSe">Selênio (auto)</label>
+          <label for="volSe">Selênio</label>
           <input id="volSe" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseZn">Zinco (dose) <button type="button" class="ref-btn" data-ref="tracos" aria-label="Ver referência">?</button></label>
+          <label for="doseZn">Zinco <button type="button" class="ref-btn" data-ref="tracos" aria-label="Ver referência">?</button></label>
           <input id="doseZn" type="text" placeholder="0,00" inputmode="decimal" />
           <span class="unit" aria-hidden="true">mcg/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volZn">Zinco (auto)</label>
+          <label for="volZn">Zinco</label>
           <input id="volZn" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -496,12 +569,12 @@
           <small class="notice" id="avisoAdElement" style="display:none">Mesmo com a dose ajustada, a oferta de manganês fica acima do recomendado.</small>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseTE">Oligoelementos — dose</label>
+          <label for="doseTE">Oligoelementos</label>
           <input id="doseTE" type="text" placeholder="0,00" inputmode="decimal" />
           <span class="unit" aria-hidden="true">ml/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volTE">Oligoelementos — volume (auto)</label>
+          <label for="volTE">Oligoelementos — volume</label>
           <input id="volTE" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -514,7 +587,7 @@
           </select>
         </div>
         <div class="field span-12 unit-wrap">
-          <label for="volMVI" id="labelVolMVI">Polivitamínico (auto)</label>
+          <label for="volMVI" id="labelVolMVI">Polivitamínico</label>
           <input id="volMVI" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -524,7 +597,7 @@
           <span class="unit" aria-hidden="true">g/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="volGln">Glutamina (auto)</label>
+          <label for="volGln">Glutamina</label>
           <input id="volGln" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -537,17 +610,17 @@
       <div class="section-title">Totais & Água destilada</div>
       <div class="grid row" id="sec-totais">
         <div class="field span-3 unit-wrap">
-          <label for="volTotal">Volume total da solução (auto)</label>
+          <label for="volTotal">Volume total da solução</label>
           <input id="volTotal" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="somaComponentes">Soma dos componentes (auto)</label>
+          <label for="somaComponentes">Soma dos componentes</label>
           <input id="somaComponentes" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="aguaDestilada">Água destilada (auto)</label>
+          <label for="aguaDestilada">Água destilada</label>
           <input id="aguaDestilada" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">ml</span>
         </div>
@@ -561,52 +634,52 @@
       <div class="section-title">Informativo da Solução</div>
       <div class="grid row" id="sec-info">
         <div class="field span-3 unit-wrap">
-          <label for="kcalTotais">Calorias totais (auto) <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
+          <label for="kcalTotais">Calorias totais <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
           <input id="kcalTotais" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">kcal/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="aporteKcalKg">Aporte calórico (auto)</label>
+          <label for="aporteKcalKg">Aporte calórico</label>
           <input id="aporteKcalKg" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">kcal/kg/dia</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="catDiva">Cátions bivalentes (auto) <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
+          <label for="catDiva">Cátions bivalentes <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
           <input id="catDiva" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">mEq/L</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="osmolaridade">Osmolaridade estimada (auto) <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
+          <label for="osmolaridade">Osmolaridade estimada <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
           <input id="osmolaridade" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">mOsm/L</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="kTotal">Potássio total (auto)</label>
+          <label for="kTotal">Potássio total</label>
           <input id="kTotal" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">mEq/kg</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="naTotal">Sódio total (auto)</label>
+          <label for="naTotal">Sódio total</label>
           <input id="naTotal" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">mEq/kg</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="concSolucao">Concentração da solução (auto) <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
+          <label for="concSolucao">Concentração da solução <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
           <input id="concSolucao" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">%</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="relCaP">Relação Cálcio:Fósforo (auto) <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
+          <label for="relCaP">Relação Cálcio:Fósforo <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
           <input id="relCaP" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">razão</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="relGNKcalNP">Relação gN / Kcal não proteica (auto) <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
+          <label for="relGNKcalNP">Relação gN / Kcal não proteica <button type="button" class="ref-btn" data-ref="informativo" aria-label="Ver referência">?</button></label>
           <input id="relGNKcalNP" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">1 : X</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="aaTotais">Aminoácidos totais (auto)</label>
+          <label for="aaTotais">Aminoácidos totais</label>
           <input id="aaTotais" type="text" placeholder="—" readonly />
           <span class="unit" aria-hidden="true">g/kg/dia</span>
         </div>
@@ -619,6 +692,13 @@
       <button type="button" id="btnResumo">Resumo / Imprimir</button>
     </div>
     <div id="salvarStatus" class="sub" style="display:none; margin-top:6px; text-align:right;"></div>
+  </div>
+
+  <!-- Barra fixa de totais (espelha volTotal/somaComponentes/aguaDestilada) -->
+  <div id="barraTotais" aria-live="polite">
+    <div><b id="btVol">—</b><span>Volume total, mL</span></div>
+    <div><b id="btSoma">—</b><span>Soma, mL</span></div>
+    <div id="btAguaWrap"><b id="btAgua">—</b><span>Água destilada, mL</span></div>
   </div>
 
   <!-- Rodapé: NPPCalc é um produto da PedPronto -->
@@ -966,7 +1046,50 @@
       }
     }
 
+    // Barra fixa de totais: espelha os três campos de totais. Chamada ao fim
+    // de cada calcVolumes() (inclusive no caminho de peso vazio).
+    function atualizarBarraTotais(){
+      const btVol = document.getElementById('btVol');
+      if (!btVol) return;
+      btVol.textContent = volTotal.value || '—';
+      document.getElementById('btSoma').textContent = somaComponentes.value || '—';
+      const negativa = aguaDestilada.classList.contains('output-negative');
+      document.getElementById('btAgua').textContent = negativa ? 'Excede' : (aguaDestilada.value || '—');
+      document.getElementById('btAguaWrap').querySelector('span').textContent = negativa ? 'Volume total estourado' : 'Água destilada, mL';
+      document.getElementById('btAguaWrap').classList.toggle('negativo', negativa);
+    }
+    // Marca pares "dose editável + volume calculado" vizinhos, pra o CSS pôr
+    // os dois na mesma linha e esconder o rótulo repetido do volume.
+    (function marcarParesDoseVolume(){
+      document.querySelectorAll('#editor section .grid > .field').forEach(function(el){
+        const inp = el.querySelector(':scope > input');
+        const prox = el.nextElementSibling;
+        const inpProx = prox && prox.classList.contains('field') ? prox.querySelector(':scope > input') : null;
+        if (inp && !inp.readOnly && inpProx && inpProx.readOnly) {
+          el.classList.add('par-dose'); prox.classList.add('par-res');
+        }
+      });
+      // Calculados que não estão em par (cabeçalho, Totais, Informativo): a
+      // unidade vai pro rótulo, e o valor fica alinhado à esquerda.
+      document.querySelectorAll('#editor .field.unit-wrap').forEach(function(el){
+        const inp = el.querySelector(':scope > input');
+        if (!inp || !inp.readOnly || el.classList.contains('par-res')) return;
+        const unit = el.querySelector(':scope > .unit');
+        const label = el.querySelector(':scope > label');
+        if (!unit || !label) return;
+        const u = document.createElement('span');
+        u.className = 'unid-rotulo';
+        u.textContent = ' (' + unit.textContent.trim() + ')';
+        const btnRef = label.querySelector('.ref-btn');
+        label.insertBefore(u, btnRef || null);
+        el.classList.add('calc-solto');
+      });
+    })();
+
     function calcVolumes(){
+      try { return calcVolumesInterno(); } finally { atualizarBarraTotais(); }
+    }
+    function calcVolumesInterno(){
       const P = parseNumberBR(pesoEl.value);
       updateAvisoPeso(P);
       if(!Number.isFinite(P) || P <= 0){
@@ -1029,8 +1152,8 @@
       // calcMVIVol/mviLines/MVIVolSoma) — deixa isso explícito no rótulo
       // pra não parecer que o valor exibido já é o total combinado.
       labelVolMVI.textContent = srcMVISelect.value === 'trezevit'
-        ? 'Polivitamínico (auto) — mL de A e de B, cada'
-        : 'Polivitamínico (auto)';
+        ? 'Polivitamínico — mL de A e de B, cada'
+        : 'Polivitamínico';
       const dGln=parseNumberBR(doseGln.value); const GlnVol=Number.isFinite(dGln)?(dGln*P)/FACT_GLN:NaN; volGln.value=Number.isFinite(GlnVol)?formatML(GlnVol):'';
 
       // Soma e água destilada — soma os valores JÁ ARREDONDADOS (os mesmos
