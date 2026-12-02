@@ -462,7 +462,7 @@
           <span class="unit" aria-hidden="true">ml</span>
         </div>
         <div class="field span-3 unit-wrap">
-          <label for="doseGln">Glutamina (dose)</label>
+          <label for="doseGln">Glutamina (dose) <button type="button" class="ref-btn" data-ref="glutamina" aria-label="Ver referência">?</button></label>
           <input id="doseGln" type="text" placeholder="0,00" inputmode="decimal" />
           <span class="unit" aria-hidden="true">g/kg/dia</span>
         </div>
@@ -1153,6 +1153,19 @@
             { label: 'Crianças — dose máxima', valor: 'até 3 g/kg/dia' },
             { label: 'Dose mínima p/ evitar déficit de ácidos graxos essenciais — prematuros', valor: '0,25 g/kg/dia' },
             { label: 'Dose mínima p/ evitar déficit de ácidos graxos essenciais — termo/crianças', valor: '0,1 g/kg/dia' },
+          ],
+        },
+        glutamina: {
+          titulo: 'Glutamina — referência (alanil-glutamina 20%, ex.: Dipeptiven)',
+          fonte: 'ESPGHAN/ESPEN/ESPR/CSPEN 2018 (van Goudoever et al., R3.15); bula Dipeptiven (Fresenius Kabi); ESPEN UTI 2023 (Singer et al., R29)',
+          linhas: [
+            { label: '< 2 anos', valor: 'Não suplementar glutamina (ESPGHAN 2018, R3.15 — recomendação forte, LOE 1++)', matches: (ctx) => Number.isFinite(ctx.ageDays) && ctx.ageDays < 730 },
+            { label: '≥ 2 anos', valor: 'Sem recomendação pediátrica específica (ESPGHAN 2018)', matches: (ctx) => Number.isFinite(ctx.ageDays) && ctx.ageDays >= 730,
+              aviso: 'A bula brasileira do Dipeptiven traz o produto como contraindicado para uso pediátrico (segurança e eficácia não estabelecidas em crianças).' },
+            { label: 'Dose em bula (adulto)', valor: '0,3–0,5 g/kg/dia de dipeptídeo = 1,5–2,5 mL/kg/dia (máx 2,5 mL/kg/dia)' },
+            { label: 'Limites em bula', valor: '≤ ~30% do aporte total de aminoácidos · junto com ≥1 g/kg/dia de aminoácidos · concentração final ≤3,5%' },
+            { label: 'Conteúdo', valor: '1 mL = 200 mg de dipeptídeo = 134,6 mg de L-glutamina — a dose deste campo é em g de dipeptídeo' },
+            { label: 'Adulto em UTI', valor: 'ESPEN 2023: não usar glutamina parenteral em paciente instável/complexo, sobretudo com insuficiência hepática ou renal' },
           ],
         },
       };
