@@ -61,6 +61,9 @@
     .unit-wrap input{padding-right:56px; grid-row:2; grid-column:1;}
     .unit{position:absolute; right:10px; top:50%; transform:translateY(-50%); color:#666; font-size:13px}
     .unit-wrap .unit{position:static; grid-row:2; grid-column:1; align-self:center; justify-self:end; margin-right:10px; transform:none;}
+    /* Olhinho de mostrar/ocultar senha — mesmo encaixe em grid do .unit */
+    .senha-toggle{grid-row:2; grid-column:1; align-self:center; justify-self:end; margin:0 6px 0 0; padding:6px; width:auto; min-width:0; border:none; background:none; color:var(--muted); cursor:pointer; line-height:0; box-shadow:none;}
+    .senha-toggle svg{width:20px; height:20px; display:block;}
 
     .busca-wrap{position:relative}
     .busca-dropdown{
@@ -645,9 +648,10 @@
         </div>
       </div>
       <div class="grid row">
-        <div class="field span-12">
+        <div class="field span-12 unit-wrap">
           <label for="authPassword" id="authPasswordLabel">Senha</label>
           <input id="authPassword" type="password" placeholder="mínimo 6 caracteres" />
+          <button type="button" id="btnSenhaToggle" class="senha-toggle" aria-label="Mostrar senha" aria-pressed="false"></button>
         </div>
       </div>
       <button type="button" id="btnAuthForgot" class="link-btn">Esqueci minha senha</button>
@@ -1412,6 +1416,7 @@
     // especial de "definir nova senha", só alcançado via link de e-mail de
     // recuperação (evento PASSWORD_RECOVERY do Supabase, mais abaixo).
     let authMode = 'login';
+    let recoverySession = null; // preenchido no evento PASSWORD_RECOVERY
 
     function hideAuthMessages() {
       authError.style.display = 'none';
@@ -1431,6 +1436,34 @@
     btnAuthToggle.addEventListener('click', () => {
       setAuthMode(authMode === 'signup' ? 'login' : 'signup');
     });
+
+    // Olhinho: alterna a senha entre visível e oculta (pra conferir o que
+    // foi digitado, principalmente no celular).
+    const btnSenhaToggle = document.getElementById('btnSenhaToggle');
+    const ICON_OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const ICON_OLHO_RISCADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    function setSenhaVisivel(visivel) {
+      authPassword.type = visivel ? 'text' : 'password';
+      btnSenhaToggle.innerHTML = visivel ? ICON_OLHO_RISCADO : ICON_OLHO;
+      btnSenhaToggle.setAttribute('aria-label', visivel ? 'Ocultar senha' : 'Mostrar senha');
+      btnSenhaToggle.setAttribute('aria-pressed', visivel ? 'true' : 'false');
+    }
+    setSenhaVisivel(false);
+    btnSenhaToggle.addEventListener('click', () => {
+      setSenhaVisivel(authPassword.type === 'password');
+    });
+
+    // Mensagens do Supabase Auth vêm em inglês — traduz as que o usuário
+    // realmente vê nesse fluxo; o resto passa como veio.
+    function traduzErroAuth(msg) {
+      const m = String(msg || '');
+      if (/should be different from the old password/i.test(m)) return 'A nova senha precisa ser diferente da senha atual.';
+      if (/at least \d+ characters|Password should be at least/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+      if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+      if (/Email not confirmed/i.test(m)) return 'Confirme seu e-mail antes de entrar.';
+      if (/rate limit|only request this after/i.test(m)) return 'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.';
+      return m;
+    }
     btnAuthForgot.addEventListener('click', async () => {
       hideAuthMessages();
       if (!supabaseClient) {
@@ -1448,7 +1481,7 @@
         redirectTo: window.location.origin + window.location.pathname,
       });
       if (error) {
-        authError.textContent = error.message;
+        authError.textContent = traduzErroAuth(error.message);
         authError.style.display = 'block';
         return;
       }
@@ -1462,8 +1495,17 @@
     // um login normal, então força o modo "definir nova senha" por cima de
     // qualquer outro overlay que já estivesse decidindo o que mostrar.
     if (supabaseClient) {
-      supabaseClient.auth.onAuthStateChange((event) => {
+      supabaseClient.auth.onAuthStateChange((event, session) => {
         if (event === 'PASSWORD_RECOVERY') {
+          // Guarda os tokens da sessão de recuperação em memória: se ela
+          // sumir do armazenamento antes do "Salvar nova senha" (ex.: outra
+          // aba do nppcalc aberta no celular renovou/encerrou a sessão),
+          // o submit tenta restaurá-la em vez de cair em "Auth session missing!".
+          recoverySession = session ? {
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+            email: session.user && session.user.email,
+          } : null;
           overlayPaywall.style.display = 'none';
           overlayDisclaimer.style.display = 'none';
           setAuthMode('reset');
@@ -1498,12 +1540,33 @@
       // PASSWORD_RECOVERY, registrado mais abaixo) — a sessão já existe,
       // só falta trocar a senha, não é login/cadastro de novo.
       if (authMode === 'reset') {
-        const { error } = await supabaseClient.auth.updateUser({ password: authPassword.value });
-        if (error) {
-          authError.textContent = error.message;
+        let session = await getCurrentSession().catch(() => null);
+        if (!session && recoverySession) {
+          const { data } = await supabaseClient.auth.setSession({
+            access_token: recoverySession.access_token,
+            refresh_token: recoverySession.refresh_token,
+          }).catch(() => ({ data: null }));
+          session = data && data.session;
+        }
+        if (!session) {
+          // Link de recuperação expirou ou já foi usado — volta pro login
+          // com o e-mail preenchido pra pedir um link novo em 1 toque.
+          const email = recoverySession && recoverySession.email;
+          setAuthMode('login');
+          if (email) authEmail.value = email;
+          authError.textContent = 'O link de troca de senha expirou ou já foi usado. Toque em "Esqueci minha senha" para receber um novo.';
           authError.style.display = 'block';
           return;
         }
+        const { error } = await supabaseClient.auth.updateUser({ password: authPassword.value });
+        if (error) {
+          authError.textContent = traduzErroAuth(error.message);
+          authError.style.display = 'block';
+          return;
+        }
+        recoverySession = null;
+        authPassword.value = '';
+        setSenhaVisivel(false);
         overlayAuth.style.display = 'none';
         await checkAccess();
         return;
@@ -1514,7 +1577,7 @@
         ? await supabaseClient.auth.signUp({ email, password })
         : await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) {
-        authError.textContent = error.message;
+        authError.textContent = traduzErroAuth(error.message);
         authError.style.display = 'block';
         return;
       }
