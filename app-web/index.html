@@ -182,7 +182,7 @@
     /* Print: mostrar apenas o conteúdo do resumo */
     @media print{
       @page{ size:A4; margin:10mm; }
-      #editor{display:none !important;}
+      #editor, #siteRodape{display:none !important;}
       body *{visibility: hidden !important;}
       #overlayResumo, #resumoCard, #resumoCard *{visibility: visible !important;}
       #overlayResumo{position: static; background: none; padding: 0; margin: 0;}
@@ -235,6 +235,11 @@
     #overlayAuth #btnAuthToggle b{color:var(--a-teal2)}
     #overlayAuth #authTermos{font-size:12px; color:#7F949A; text-align:center; margin:10px 0 0; line-height:1.5}
     #overlayAuth #authTermos a{color:var(--a-muted)}
+    #overlayAuth #authMarca{font-size:12px; color:#7F949A; text-align:center; margin:14px 0 0; line-height:1.6}
+    #overlayAuth #authMarca a{color:var(--a-muted)}
+    #siteRodape{max-width:210mm; margin:0 auto 32px; padding:0 20mm; display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:center; font-size:12px; color:var(--muted)}
+    #siteRodape a{color:var(--muted)}
+    @media (max-width:940px){ #siteRodape{padding:16px; margin:0 0 24px} }
     #overlayAuth button:focus-visible{outline:3px solid var(--a-teal2); outline-offset:2px}
     @media (min-height:820px){ #overlayAuth .auth-topo{height:280px} }
     #accountBar .trial-info{color:#3F7F7A; font-weight:600}
@@ -615,6 +620,14 @@
     <div id="salvarStatus" class="sub" style="display:none; margin-top:6px; text-align:right;"></div>
   </div>
 
+  <!-- Rodapé: NPPCalc é um produto da PedPronto -->
+  <footer id="siteRodape">
+    <span>NPPCalc é um produto <a href="https://pedpronto.com" target="_blank" rel="noopener">PedPronto</a></span>
+    <a href="https://pedpronto.com" target="_blank" rel="noopener">pedpronto.com</a>
+    <a href="mailto:contato@pedpronto.com">contato@pedpronto.com</a>
+    <a href="privacidade-termos.html" target="_blank" rel="noopener">Termos de uso e Política de privacidade</a>
+  </footer>
+
   <!-- Overlay Resumo -->
   <div id="overlayResumo" role="dialog" aria-modal="true" aria-labelledby="resumoTitulo">
     <div id="resumoCard">
@@ -730,6 +743,7 @@
       <div id="authError" style="display:none"></div>
       <button type="button" id="btnAuthToggle"></button>
       <p id="authTermos"></p>
+      <p id="authMarca">Um produto <a href="https://pedpronto.com" target="_blank" rel="noopener">PedPronto</a><br><a href="https://pedpronto.com" target="_blank" rel="noopener">pedpronto.com</a> &nbsp; <a href="mailto:contato@pedpronto.com">contato@pedpronto.com</a></p>
     </div>
   </div>
 
