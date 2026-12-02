@@ -8,6 +8,7 @@ on:
       - 'app-web/config.js'
       - 'app-web/manifest.json'
       - 'app-web/icons/**'
+      - 'privacidade-termos.html'
 
 jobs:
   sync:
@@ -21,6 +22,7 @@ jobs:
             app-web/config.js
             app-web/manifest.json
             app-web/icons/
+            privacidade-termos.html
           sparse-checkout-cone-mode: false
 
       - name: Checkout nppcalc-web (deploy target)
@@ -37,13 +39,18 @@ jobs:
           cp app-web/manifest.json nppcalc-web/manifest.json
           mkdir -p nppcalc-web/icons
           cp app-web/icons/*.png nppcalc-web/icons/
+          # Política de privacidade/termos: fonte única na raiz do repo (também
+          # servida pelo GitHub Pages antigo); no domínio fica em
+          # nppcalc.com.br/privacidade-termos.html (link da tela de login e do
+          # Google OAuth).
+          cp privacidade-termos.html nppcalc-web/privacidade-termos.html
 
       - name: Commit and push if changed
         working-directory: nppcalc-web
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html config.js manifest.json icons
+          git add index.html config.js manifest.json icons privacidade-termos.html
           if git diff --cached --quiet; then
             echo "No changes to sync."
             exit 0

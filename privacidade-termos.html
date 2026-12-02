@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Calculadora de NPP — Política de Privacidade e Termos de Uso</title>
+  <title>NPPCalc — Política de Privacidade e Termos de Uso</title>
   <style>
     :root{
-      --fg:#111; --muted:#666; --line:#e6e6e6; --accent:#0b7; --bg:#fff;
+      --fg:#111; --muted:#666; --line:#e6e6e6; --accent:#3F7F7A; --bg:#fff;
       --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
     }
     html,body{background:#f5f6f8; color:var(--fg); margin:0;}
@@ -18,8 +18,6 @@
     h3{font-size:14px; margin:18px 0 6px;}
     p, li{font-size:14px; color:#222;}
     .sub{color:var(--muted); font-size:13px;}
-    .aviso-rascunho{background:#fff8e1; border:1px solid #f0d878; border-radius:10px; padding:12px 16px; font-size:13px; color:#6b5900; margin:18px 0 0;}
-    .placeholder{background:#fbeceb; color:#b3261e; padding:1px 4px; border-radius:4px; font-weight:600;}
     a{color:var(--accent);}
     ul{padding-left:20px;}
     nav{margin:16px 0 0; font-size:13px;}
@@ -29,56 +27,57 @@
 </head>
 <body>
   <div class="sheet">
-    <h1>Calculadora de NPP</h1>
-    <div class="sub">Política de Privacidade e Termos de Uso — última atualização: 26 de agosto de 2026</div>
+    <h1>NPPCalc — Calculadora de Nutrição Parenteral</h1>
+    <div class="sub">Política de Privacidade e Termos de Uso — última atualização: 2 de dezembro de 2026</div>
     <nav><a href="#privacidade">Política de Privacidade</a><a href="#termos">Termos de Uso</a></nav>
-
-    <div class="aviso-rascunho">
-      <b>Nota interna (remover antes de publicar):</b> este texto é um rascunho gerado como ponto de partida — cobre os pontos que a spec do projeto (trial, conta via Supabase, assinatura via RevenueCat/Stripe/App Store/Google Play, ausência de dados de paciente) exige mencionar por LGPD e pelas políticas de privacidade da Apple/Google, mas não é aconselhamento jurídico. Recomendo revisão por um advogado antes de linkar isso nas lojas ou dentro do app, e preencher os campos marcados como <span class="placeholder">[PENDENTE]</span>.
-    </div>
 
     <h2 id="privacidade">Política de Privacidade</h2>
 
     <h3>Quem somos</h3>
-    <p>A Calculadora de NPP é uma ferramenta de apoio ao cálculo de Nutrição Parenteral (Nutrição Parenteral Total), oferecida por Felipe Alves Barbosa, pessoa física (CPF 841.168.892-53), doravante "nós". Para qualquer assunto sobre privacidade ou dados pessoais, o contato é <a href="mailto:felipebarbosamd@gmail.com">felipebarbosamd@gmail.com</a>.</p>
+    <p>O NPPCalc (<a href="https://nppcalc.com.br">nppcalc.com.br</a>) é uma ferramenta de apoio ao cálculo de prescrições de Nutrição Parenteral, oferecida por Felipe Alves Barbosa, pessoa física (CPF 841.168.892-53), doravante "nós". Para qualquer assunto sobre privacidade ou dados pessoais, o contato é <a href="mailto:felipebarbosamd@gmail.com">felipebarbosamd@gmail.com</a>.</p>
 
     <h3>Sobre o serviço</h3>
-    <p>A calculadora é uma ferramenta de apoio/referência para cálculo de prescrições de Nutrição Parenteral, destinada a profissionais de saúde já habilitados. Ela <b>não é</b> registrada como Software as a Medical Device (SaMD) junto à ANVISA ou ao FDA, e não substitui o julgamento clínico do profissional prescritor.</p>
+    <p>A calculadora é uma ferramenta de apoio e referência para cálculo de prescrições de Nutrição Parenteral, destinada a profissionais de saúde habilitados. Ela <b>não é</b> registrada como Software as a Medical Device (SaMD) junto à ANVISA ou ao FDA, e não substitui o julgamento clínico do profissional prescritor.</p>
 
     <h3>Dados que coletamos</h3>
     <ul>
-      <li><b>Dados de conta:</b> e-mail e senha, no momento em que você cria uma conta (a senha nunca fica acessível para nós em texto puro — é gerenciada pelo nosso provedor de autenticação, Supabase).</li>
-      <li><b>Dados de assinatura:</b> status da sua assinatura (ativa/inativa, plano, datas), gerenciado pela RevenueCat. Pagamentos em si são processados diretamente pela Apple (App Store), pelo Google (Play Store) ou pelo Stripe (checkout web) — não temos acesso a números de cartão de crédito.</li>
-      <li><b>Dados de prescrição/paciente:</b> <b>nenhum.</b> O formulário da calculadora (peso, doses, nome do paciente, leito, etc.) roda inteiramente no seu navegador/aparelho e <b>não é salvo nem enviado</b> para nós em nenhum momento — nem durante o uso, nem no "Resumo/Imprimir".</li>
-      <li><b>Preferências locais:</b> guardamos no seu próprio navegador/aparelho (não em nossos servidores) se você já aceitou o aviso legal, e o contador de usos do período gratuito (quando aplicável).</li>
+      <li><b>Dados de conta:</b> seu e-mail e a data de criação da conta. Se você cria a conta com e-mail e senha, a senha é gerenciada pelo nosso provedor de autenticação (Supabase) e nunca fica acessível para nós em texto puro.</li>
+      <li><b>Login com Google:</b> se você entra com a sua conta Google, recebemos do Google apenas seu nome, e-mail e foto de perfil, usados para criar e identificar sua conta. Não acessamos nenhum outro dado da sua conta Google.</li>
+      <li><b>Dados de pagamento:</b> registramos que sua conta tem o acesso vitalício liberado (seu e-mail e a data). O pagamento é processado pelo Stripe; não temos acesso ao número do seu cartão.</li>
+      <li><b>Prescrições que você salva:</b> o cálculo em si roda no seu navegador e não é enviado para nós. Mas, se você usa o recurso <b>"Salvar prescrição"</b>, os dados daquela prescrição ficam guardados na sua conta: os campos do cabeçalho (hospital, nome do paciente, idade, peso, setor, leito, registro e data) e as doses e opções escolhidas. Isso só acontece quando você toca em salvar.</li>
+      <li><b>Preferências locais:</b> guardamos no seu próprio navegador (não em nossos servidores) se você já aceitou o aviso legal.</li>
     </ul>
+
+    <h3>Dados de pacientes</h3>
+    <p>Dados de saúde de pacientes são dados pessoais sensíveis pela LGPD. Quando você salva uma prescrição, você, como profissional de saúde, é responsável por ter base legal para registrar esses dados e pelo que decide salvar. Se preferir, use apenas as iniciais do paciente ou um identificador interno no campo de nome.</p>
+    <p>As prescrições salvas ficam vinculadas à sua conta e só podem ser lidas por ela: nem outros usuários, nem visitantes sem login têm acesso. Nós não usamos esses dados para nenhuma outra finalidade além de devolvê-los a você quando você busca ou reabre uma prescrição.</p>
 
     <h3>Para que usamos esses dados</h3>
     <ul>
       <li>Autenticar você e manter sua conta segura;</li>
-      <li>Reconhecer sua assinatura ativa (a mesma conta libera o acesso no celular e no navegador);</li>
-      <li>Comunicar mudanças importantes no serviço (ex: mudanças nestes Termos, problemas com a cobrança).</li>
+      <li>Controlar o período de teste grátis de 7 dias e o acesso vitalício;</li>
+      <li>Guardar e devolver as prescrições que você decide salvar;</li>
+      <li>Comunicar mudanças importantes no serviço, como alterações nestes termos.</li>
     </ul>
-    <p>Não usamos seus dados para publicidade, não vendemos dados a terceiros, e não fazemos rastreamento/analytics de comportamento dentro do app.</p>
+    <p>Não usamos seus dados para publicidade, não vendemos dados a terceiros e não fazemos rastreamento ou analytics de comportamento dentro do app.</p>
 
     <h3>Com quem compartilhamos</h3>
-    <p>Usamos os seguintes prestadores de serviço (processadores de dados) para operar a calculadora — cada um recebe apenas o necessário para a função dele:</p>
+    <p>Usamos os seguintes prestadores de serviço para operar a calculadora. Cada um recebe apenas o necessário para a sua função:</p>
     <ul>
-      <li><b>Supabase</b> — autenticação de conta (e-mail/senha);</li>
-      <li><b>RevenueCat</b> — gestão de assinatura, associada ao seu identificador de conta;</li>
-      <li><b>Stripe</b> — processamento de pagamento no checkout web;</li>
-      <li><b>Apple (App Store) / Google (Play Store)</b> — processamento de pagamento nas versões mobile.</li>
+      <li><b>Supabase</b>: autenticação de conta, registro do acesso liberado e armazenamento das prescrições salvas. Os servidores podem estar localizados fora do Brasil;</li>
+      <li><b>Google</b>: login com a conta Google, quando você escolhe essa opção;</li>
+      <li><b>Stripe</b>: processamento do pagamento do acesso vitalício.</li>
     </ul>
 
     <h3>Por quanto tempo guardamos</h3>
-    <p>Enquanto sua conta existir. Se você pedir a exclusão da conta, apagamos os dados de conta e assinatura associados, respeitados eventuais prazos legais de guarda de registros fiscais/de pagamento pelos processadores acima (ex: Stripe, lojas de aplicativo).</p>
+    <p>Enquanto sua conta existir. Se você pedir a exclusão da conta, apagamos os dados de conta e as prescrições salvas, respeitados os prazos legais de guarda de registros de pagamento pelo Stripe.</p>
 
     <h3>Seus direitos (LGPD)</h3>
     <p>Você pode, a qualquer momento, solicitar por e-mail (<a href="mailto:felipebarbosamd@gmail.com">felipebarbosamd@gmail.com</a>):</p>
     <ul>
       <li>Confirmação de que tratamos seus dados, e acesso a eles;</li>
       <li>Correção de dados incompletos ou desatualizados;</li>
-      <li>Exclusão da sua conta e dos dados pessoais associados;</li>
+      <li>Exclusão da sua conta, das prescrições salvas e dos demais dados pessoais associados;</li>
       <li>Informação sobre com quem compartilhamos seus dados (veja a seção acima).</li>
     </ul>
 
@@ -94,17 +93,17 @@
     <p>Ao criar uma conta ou usar a calculadora, você concorda com estes Termos de Uso e com a Política de Privacidade acima.</p>
 
     <h3>Quem pode usar</h3>
-    <p>Este serviço é destinado exclusivamente a profissionais de saúde habilitados (ex: médicos, farmacêuticos clínicos) com formação para interpretar, validar e assumir a responsabilidade pelos cálculos gerados. Ao usar a calculadora, você declara possuir essa habilitação profissional.</p>
+    <p>Este serviço é destinado exclusivamente a profissionais de saúde habilitados (por exemplo, médicos e farmacêuticos clínicos) com formação para interpretar, validar e assumir a responsabilidade pelos cálculos gerados. Ao usar a calculadora, você declara possuir essa habilitação profissional.</p>
 
     <h3>Natureza da ferramenta e isenção de responsabilidade clínica</h3>
-    <p>A calculadora é uma ferramenta de apoio ao cálculo de Nutrição Parenteral e <b>não substitui o raciocínio clínico</b>. A responsabilidade pela prescrição, pelas doses e pela conduta terapêutica é exclusivamente do profissional prescritor que a utiliza. O serviço é fornecido "como está", sem garantia de que os resultados estarão livres de erros — sempre confira os valores calculados antes de aplicá-los.</p>
+    <p>A calculadora é uma ferramenta de apoio ao cálculo de Nutrição Parenteral e <b>não substitui o raciocínio clínico</b>. A responsabilidade pela prescrição, pelas doses e pela conduta terapêutica é exclusivamente do profissional prescritor que a utiliza. O serviço é fornecido "como está", sem garantia de que os resultados estarão livres de erros. Sempre confira os valores calculados antes de aplicá-los.</p>
 
-    <h3>Período gratuito e assinatura</h3>
+    <h3>Teste grátis e acesso vitalício</h3>
     <ul>
-      <li>O aplicativo mobile oferece um período gratuito de 3 prescrições antes de exigir assinatura;</li>
-      <li>Após o período gratuito (ou no acesso via navegador, que não tem período gratuito), o uso requer uma assinatura paga, nos planos Mensal ou Anual, com os preços exibidos no momento da contratação;</li>
-      <li>A assinatura renova automaticamente até ser cancelada. O cancelamento é feito pelo canal onde a assinatura foi contratada: App Store, Google Play, ou portal de gerenciamento do Stripe (para assinaturas via navegador);</li>
-      <li>Não fazemos reembolso proporcional por cancelamento no meio do período pago, exceto quando exigido por lei ou pela política da respectiva loja.</li>
+      <li>Toda conta nova tem 7 dias de uso grátis, contados a partir da data de criação da conta, sem necessidade de cartão;</li>
+      <li>Depois do teste, o uso requer a compra do acesso vitalício, por pagamento único no valor exibido no momento da compra (hoje R$49,90), sem mensalidade nem renovação automática;</li>
+      <li>O acesso vitalício pode ser comprado a qualquer momento, inclusive durante o teste grátis;</li>
+      <li>Pedidos de reembolso seguem o Código de Defesa do Consumidor, incluindo o direito de arrependimento em até 7 dias após a compra, e podem ser feitos pelo e-mail de contato.</li>
     </ul>
 
     <h3>Sua conta</h3>
@@ -122,7 +121,7 @@
     <h3>Contato</h3>
     <p>Dúvidas sobre estes Termos ou sobre a Política de Privacidade: <a href="mailto:felipebarbosamd@gmail.com">felipebarbosamd@gmail.com</a>.</p>
 
-    <footer>Calculadora de NPP — ferramenta de apoio à decisão clínica, sem registro como dispositivo médico (SaMD) na ANVISA/FDA.</footer>
+    <footer>NPPCalc — ferramenta de apoio à decisão clínica, sem registro como dispositivo médico (SaMD) na ANVISA/FDA.</footer>
   </div>
 </body>
 </html>

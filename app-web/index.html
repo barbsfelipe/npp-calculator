@@ -233,6 +233,8 @@
     #overlayAuth #authError{color:#FFB4AB; font-size:14px; margin-top:12px; line-height:1.45}
     #overlayAuth #btnAuthToggle{margin-top:auto; padding-top:28px; background:none; border:none; color:var(--a-muted); font:inherit; font-size:14px; text-align:center; width:100%}
     #overlayAuth #btnAuthToggle b{color:var(--a-teal2)}
+    #overlayAuth #authTermos{font-size:12px; color:#7F949A; text-align:center; margin:10px 0 0; line-height:1.5}
+    #overlayAuth #authTermos a{color:var(--a-muted)}
     #overlayAuth button:focus-visible{outline:3px solid var(--a-teal2); outline-offset:2px}
     @media (min-height:820px){ #overlayAuth .auth-topo{height:280px} }
     #accountBar .trial-info{color:#3F7F7A; font-weight:600}
@@ -727,6 +729,7 @@
       <div id="authInfo" style="display:none"></div>
       <div id="authError" style="display:none"></div>
       <button type="button" id="btnAuthToggle"></button>
+      <p id="authTermos"></p>
     </div>
   </div>
 
@@ -1539,6 +1542,7 @@
     }
     const authSub = document.getElementById('authSub');
     const authGoogleWrap = document.getElementById('authGoogleWrap');
+    const authTermos = document.getElementById('authTermos');
     const TRIAL_DIAS = 7;
     function setAuthMode(mode) {
       authMode = mode;
@@ -1557,6 +1561,9 @@
       // Login com Google só aparece quando o provedor estiver ligado no
       // Supabase (config.js → googleLogin: true); senão daria erro ao clicar.
       authGoogleWrap.style.display = (mode !== 'reset' && window.NPP_CONFIG && window.NPP_CONFIG.googleLogin) ? 'block' : 'none';
+      const linkTermos = '<a href="privacidade-termos.html" target="_blank" rel="noopener">Termos de uso e Política de privacidade</a>';
+      authTermos.innerHTML = mode === 'signup' ? ('Ao criar a conta você concorda com os ' + linkTermos + '.') : linkTermos;
+      authTermos.style.display = mode === 'reset' ? 'none' : 'block';
       hideAuthMessages();
     }
     setAuthMode('login');
