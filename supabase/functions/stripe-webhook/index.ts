@@ -36,8 +36,21 @@ Deno.serve(async (req) => {
     return new Response(`Webhook signature verification failed`, { status: 400 });
   }
 
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as Stripe.Checkout.Session;
+  // Só libera quando o dinheiro está confirmado. Com cartão, o
+  // checkout.session.completed já vem com payment_status 'paid'. Com boleto
+  // (e às vezes Pix), o "completed" chega quando o boleto é GERADO, com
+  // payment_status 'unpaid' — liberar aí daria acesso sem pagamento. Nesses
+  // casos o Stripe manda checkout.session.async_payment_succeeded quando o
+  // pagamento compensa (o endpoint do webhook precisa escutar os dois).
+  const session = event.data.object as Stripe.Checkout.Session;
+  const pago =
+    (event.type === 'checkout.session.completed' && session.payment_status === 'paid') ||
+    event.type === 'checkout.session.async_payment_succeeded';
+  if (event.type === 'checkout.session.completed' && !pago) {
+    console.log('Checkout concluído, aguardando pagamento assíncrono:', session.id, session.payment_status);
+  }
+
+  if (pago) {
     const email = session.customer_email || (session.metadata?.email as string | undefined);
 
     if (email) {
@@ -59,7 +72,7 @@ Deno.serve(async (req) => {
       }
       console.log('Acesso liberado via Stripe pra:', email);
     } else {
-      console.warn('checkout.session.completed sem email associado, sessão:', session.id);
+      console.warn(`${event.type} sem email associado, sessão:`, session.id);
     }
   }
 
