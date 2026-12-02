@@ -13,5 +13,5 @@ window.NPP_CONFIG = {
   // depois de ativar o provedor Google em Supabase → Authentication →
   // Providers (com o Client ID/Secret do Google Cloud) — senão o botão
   // aparece mas dá erro ao clicar.
-  googleLogin: false,
+  googleLogin: true,
 };
