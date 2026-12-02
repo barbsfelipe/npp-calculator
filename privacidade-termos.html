@@ -44,19 +44,21 @@
       <li><b>Dados de conta:</b> seu e-mail e a data de criação da conta. Se você cria a conta com e-mail e senha, a senha é gerenciada pelo nosso provedor de autenticação (Supabase) e nunca fica acessível para nós em texto puro.</li>
       <li><b>Login com Google:</b> se você entra com a sua conta Google, recebemos do Google apenas seu nome, e-mail e foto de perfil, usados para criar e identificar sua conta. Não acessamos nenhum outro dado da sua conta Google.</li>
       <li><b>Dados de pagamento:</b> registramos que sua conta tem o acesso vitalício liberado (seu e-mail e a data). O pagamento é processado pelo Stripe; não temos acesso ao número do seu cartão.</li>
-      <li><b>Prescrições que você salva:</b> o cálculo em si roda no seu navegador e não é enviado para nós. Mas, se você usa o recurso <b>"Salvar prescrição"</b>, os dados daquela prescrição ficam guardados na sua conta: os campos do cabeçalho (hospital, nome do paciente, idade, peso, setor, leito, registro e data) e as doses e opções escolhidas. Isso só acontece quando você toca em salvar.</li>
+      <li><b>Prescrições e dados de pacientes: nenhum.</b> O cálculo roda inteiramente no seu navegador. Quando você usa o recurso <b>"Salvar prescrição"</b>, os dados (hospital, nome do paciente, idade, peso, setor, leito, registro, data, doses e opções) ficam guardados <b>apenas no navegador do seu próprio aparelho</b>, separados por conta. Eles não são enviados para nós e nós não temos acesso a eles.</li>
       <li><b>Preferências locais:</b> guardamos no seu próprio navegador (não em nossos servidores) se você já aceitou o aviso legal.</li>
     </ul>
 
     <h3>Dados de pacientes</h3>
-    <p>Dados de saúde de pacientes são dados pessoais sensíveis pela LGPD. Quando você salva uma prescrição, você, como profissional de saúde, é responsável por ter base legal para registrar esses dados e pelo que decide salvar. Se preferir, use apenas as iniciais do paciente ou um identificador interno no campo de nome.</p>
-    <p>As prescrições salvas ficam vinculadas à sua conta e só podem ser lidas por ela: nem outros usuários, nem visitantes sem login têm acesso. Nós não usamos esses dados para nenhuma outra finalidade além de devolvê-los a você quando você busca ou reabre uma prescrição.</p>
+    <p>Dados de saúde de pacientes são dados pessoais sensíveis pela LGPD. O NPPCalc foi feito para que eles não saiam do seu aparelho: as prescrições salvas ficam no armazenamento do seu navegador, e você, como profissional de saúde, é o responsável por elas, pelo sigilo e pela base legal para registrá-las. Por isso:</p>
+    <ul>
+      <li>se você limpar os dados do navegador ou trocar de aparelho, as prescrições salvas não são recuperáveis, e elas não são sincronizadas entre aparelhos;</li>
+      <li>em computador compartilhado, as prescrições ficam separadas por conta, mas recomendamos apagá-las ao final do uso (botão "Apagar as salvas neste aparelho") e usar apenas as iniciais do paciente no campo de nome.</li>
+    </ul>
 
     <h3>Para que usamos esses dados</h3>
     <ul>
       <li>Autenticar você e manter sua conta segura;</li>
       <li>Controlar o período de teste grátis de 7 dias e o acesso vitalício;</li>
-      <li>Guardar e devolver as prescrições que você decide salvar;</li>
       <li>Comunicar mudanças importantes no serviço, como alterações nestes termos.</li>
     </ul>
     <p>Não usamos seus dados para publicidade, não vendemos dados a terceiros e não fazemos rastreamento ou analytics de comportamento dentro do app.</p>
@@ -64,20 +66,20 @@
     <h3>Com quem compartilhamos</h3>
     <p>Usamos os seguintes prestadores de serviço para operar a calculadora. Cada um recebe apenas o necessário para a sua função:</p>
     <ul>
-      <li><b>Supabase</b>: autenticação de conta, registro do acesso liberado e armazenamento das prescrições salvas. Os servidores podem estar localizados fora do Brasil;</li>
+      <li><b>Supabase</b>: autenticação de conta e registro do acesso liberado. Os servidores podem estar localizados fora do Brasil;</li>
       <li><b>Google</b>: login com a conta Google, quando você escolhe essa opção;</li>
       <li><b>Stripe</b>: processamento do pagamento do acesso vitalício.</li>
     </ul>
 
     <h3>Por quanto tempo guardamos</h3>
-    <p>Enquanto sua conta existir. Se você pedir a exclusão da conta, apagamos os dados de conta e as prescrições salvas, respeitados os prazos legais de guarda de registros de pagamento pelo Stripe.</p>
+    <p>Enquanto sua conta existir. Se você pedir a exclusão da conta, apagamos os dados de conta, respeitados os prazos legais de guarda de registros de pagamento pelo Stripe.</p>
 
     <h3>Seus direitos (LGPD)</h3>
     <p>Você pode, a qualquer momento, solicitar por e-mail (<a href="mailto:contato@pedpronto.com">contato@pedpronto.com</a>):</p>
     <ul>
       <li>Confirmação de que tratamos seus dados, e acesso a eles;</li>
       <li>Correção de dados incompletos ou desatualizados;</li>
-      <li>Exclusão da sua conta, das prescrições salvas e dos demais dados pessoais associados;</li>
+      <li>Exclusão da sua conta e dos dados pessoais associados;</li>
       <li>Informação sobre com quem compartilhamos seus dados (veja a seção acima).</li>
     </ul>
 

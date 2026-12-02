@@ -700,6 +700,10 @@
       <button type="button" id="btnResumo">Resumo / Imprimir</button>
     </div>
     <div id="salvarStatus" class="sub" style="display:none; margin-top:6px; text-align:right;"></div>
+    <div id="avisoArmazenamento" class="sub" style="display:none; margin-top:10px; text-align:right;">
+      As prescrições que você salva ficam só neste aparelho — o NPPCalc não tem acesso a elas.
+      <button type="button" id="btnApagarLocais" class="link-btn" style="display:inline; margin:0 0 0 6px">Apagar as salvas neste aparelho</button>
+    </div>
   </div>
 
   <!-- Rodapé: NPPCalc é um produto da PedPronto -->
@@ -1642,6 +1646,7 @@
     // pelas funções de salvar/buscar prescrição (===== Salvar/reabrir
     // prescrição ===== mais abaixo) pra filtrar por dono via RLS.
     let currentUserId = null;
+    let currentUserEmail = null;
     const overlayAuth = document.getElementById('overlayAuth');
     const authEmailRow = document.getElementById('authEmailRow');
     const authEmail = document.getElementById('authEmail');
@@ -1977,6 +1982,8 @@
         return false;
       }
       currentUserId = session.user.id;
+      currentUserEmail = (session.user.email || '').toLowerCase();
+      atualizarAvisoArmazenamento();
       overlayAuth.style.display = 'none';
       accountEmail.textContent = session.user.email || '';
       accountBar.style.display = 'block';
@@ -2094,6 +2101,37 @@
       return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
+    // ===== Onde as prescrições salvas ficam (LGPD, dez/2026) =====
+    // Só as contas pessoais do Felipe usam o servidor (Supabase). Todas as
+    // outras guardam as prescrições APENAS no navegador do próprio aparelho,
+    // separadas por conta: dado de paciente de cliente nunca chega à PED
+    // PRONTO. A regra no banco (supabase/npp_prescricoes_salvas_restrito.sql)
+    // também recusa qualquer outra conta — esta lista no site é só a escolha
+    // de interface, a trava de verdade é a do servidor.
+    const CONTAS_SALVAM_NO_SERVIDOR = ['felipebarbosamd@gmail.com', 'utiphemoam@gmail.com'];
+    function salvaNoServidor(){ return !!currentUserEmail && CONTAS_SALVAM_NO_SERVIDOR.includes(currentUserEmail); }
+    function chaveLocal(){ return 'npp_prescricoes_local_v1:' + currentUserId; }
+    function lerLocais(){
+      try { const v = JSON.parse(localStorage.getItem(chaveLocal()) || '[]'); return Array.isArray(v) ? v : []; }
+      catch (e) { return []; }
+    }
+    function gravarLocais(lista){
+      try { localStorage.setItem(chaveLocal(), JSON.stringify(lista)); return true; }
+      catch (e) { console.warn('Não foi possível gravar no aparelho:', e); return false; }
+    }
+    function ordenarPorDataDesc(lista){ return lista.slice().sort((a, b) => String(b.data_prescricao).localeCompare(String(a.data_prescricao))); }
+    function atualizarAvisoArmazenamento(){
+      const el = document.getElementById('avisoArmazenamento');
+      if (el) el.style.display = (currentUserId && !salvaNoServidor()) ? 'block' : 'none';
+    }
+    document.getElementById('btnApagarLocais').addEventListener('click', () => {
+      const n = lerLocais().length;
+      if (!n) { showSalvarStatus('Não há prescrições salvas neste aparelho.', false); return; }
+      if (!window.confirm('Apagar as ' + n + ' prescrição(ões) salvas neste aparelho? Isso não pode ser desfeito.')) return;
+      try { localStorage.removeItem(chaveLocal()); } catch (e) {}
+      showSalvarStatus('Prescrições deste aparelho apagadas.', false);
+    });
+
     // Busca até 200 linhas mais recentes que combinam com o termo, depois
     // reduz pro primeiro (mais recente, já que veio ordenado desc) de cada
     // nome distinto — evita precisar de uma view/RPC só pra "distinct on"
@@ -2105,7 +2143,17 @@
     // dentro de um listener assíncrono (mesma garantia de não travar o
     // app que o resto do arquivo já segue pro Stripe/Supabase Auth).
     async function buscarPacientesSalvos(termo){
-      if (!supabaseClient || !currentUserId || !termo || termo.trim().length < 2) return [];
+      if (!currentUserId || !termo || termo.trim().length < 2) return [];
+      if (!salvaNoServidor()) {
+        const t = termo.trim().toLowerCase();
+        const vistos = new Set(); const unicos = [];
+        for (const row of ordenarPorDataDesc(lerLocais())) {
+          if (!String(row.nome_paciente).toLowerCase().includes(t) || vistos.has(row.nome_paciente)) continue;
+          vistos.add(row.nome_paciente); unicos.push(row);
+        }
+        return unicos.slice(0, 8);
+      }
+      if (!supabaseClient) return [];
       try {
         const { data, error } = await supabaseClient
           .from('npp_prescricoes_salvas')
@@ -2135,6 +2183,10 @@
     }
 
     async function carregarPrescricaoMaisRecente(nomePaciente){
+      if (!salvaNoServidor()) {
+        const row = ordenarPorDataDesc(lerLocais()).find(r => r.nome_paciente === nomePaciente);
+        return row ? row.payload : null;
+      }
       try {
         const { data, error } = await supabaseClient
           .from('npp_prescricoes_salvas')
@@ -2208,7 +2260,7 @@
 
     async function salvarPrescricaoAtual(){
       hideSalvarStatus();
-      if (!supabaseClient || !currentUserId) {
+      if (!currentUserId || (salvaNoServidor() && !supabaseClient)) {
         showSalvarStatus('Não foi possível salvar — faça login novamente.');
         return;
       }
@@ -2230,6 +2282,14 @@
         payload: getPayloadFromForm(),
         updated_at: new Date().toISOString(),
       };
+      if (!salvaNoServidor()) {
+        const { user_id, ...semUsuario } = row;
+        const lista = lerLocais().filter(r => !(r.nome_paciente === row.nome_paciente && r.data_prescricao === row.data_prescricao));
+        lista.push(semUsuario);
+        if (gravarLocais(lista)) showSalvarStatus('Prescrição salva neste aparelho ✓', false);
+        else showSalvarStatus('Não foi possível salvar neste aparelho (armazenamento do navegador bloqueado ou cheio).');
+        return;
+      }
       try {
         const { error } = await supabaseClient
           .from('npp_prescricoes_salvas')
@@ -2248,6 +2308,9 @@
     document.getElementById('btnSalvarPrescricao').addEventListener('click', salvarPrescricaoAtual);
 
     async function buscarHistoricoPaciente(nomePaciente){
+      if (!salvaNoServidor()) {
+        return ordenarPorDataDesc(lerLocais()).filter(r => r.nome_paciente === nomePaciente).map(r => r.data_prescricao);
+      }
       try {
         const { data, error } = await supabaseClient
           .from('npp_prescricoes_salvas')
@@ -2264,6 +2327,10 @@
     }
 
     async function carregarPrescricaoPorData(nomePaciente, dataISO){
+      if (!salvaNoServidor()) {
+        const row = lerLocais().find(r => r.nome_paciente === nomePaciente && r.data_prescricao === dataISO);
+        return row ? row.payload : null;
+      }
       try {
         const { data, error } = await supabaseClient
           .from('npp_prescricoes_salvas')
