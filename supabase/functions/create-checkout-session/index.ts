@@ -1,4 +1,4 @@
-// Cria uma Stripe Checkout Session (pagamento único, R$69,90) pro usuário
+// Cria uma Stripe Checkout Session (pagamento único, R$49,90) pro usuário
 // autenticado, e devolve a URL pra onde o navegador deve redirecionar.
 //
 // Chamada pelo app-web (botão "Comprar acesso vitalício"), autenticada com
