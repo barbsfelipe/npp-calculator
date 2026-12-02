@@ -1543,9 +1543,9 @@
     function setAuthMode(mode) {
       authMode = mode;
       authTitulo.textContent = mode === 'signup' ? 'Criar conta' : (mode === 'reset' ? 'Nova senha' : 'Entrar');
-      authSub.innerHTML = mode === 'signup'
-        ? '<b>7 dias grátis</b> a partir de hoje, sem cartão. Depois, acesso vitalício por R$49,90.'
-        : (mode === 'reset' ? 'Digite a nova senha da sua conta.' : 'Primeira vez aqui? Crie uma conta e use <b>7 dias grátis</b>.');
+      authSub.innerHTML = mode === 'reset'
+        ? 'Digite a nova senha da sua conta.'
+        : 'Primeira vez aqui? Crie uma conta e use <b>7 dias grátis</b>.';
       authPasswordLabel.textContent = mode === 'reset' ? 'Nova senha' : 'Senha';
       authPassword.placeholder = mode === 'login' ? 'sua senha' : 'mínimo 6 caracteres';
       authPassword.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
