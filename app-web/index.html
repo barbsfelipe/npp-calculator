@@ -1012,14 +1012,13 @@
       const conc = (Vtotal_mL>0) ? ((gGLU / Vtotal_mL) * 100) : NaN;
       concSolucao.value = Number.isFinite(conc) ? f1(conc) : '';
 
-      // Relação Ca:P (mg:mg) -> mostrar sempre como 1 : X (Cálcio fixo em 1,
-      // Fósforo relativo a ele — antes ficava "X : 1" fixando o Fósforo em 1,
-      // então uma razão Ca<P (ex.: 0,67) aparecia com o primeiro número
-      // diferente de 1, que é o formato pedido).
+      // Relação Ca:P (mg:mg) -> mostrar sempre como X : 1 (Fósforo fixo em 1,
+      // Cálcio relativo a ele — é o formato da referência clínica, ex.:
+      // "1,3:1 a 2:1"). O commit 40e0c80 tinha invertido para 1 : X por engano.
       const mgCa = mEqCa * 20; // 1 mEq Ca ≈ 20 mg
       const mgP_for_ratio = Number.isFinite(PVol) ? (PVol*31) : NaN;
-      const ratioPCa = (Number.isFinite(mgP_for_ratio) && Number.isFinite(mgCa) && mgCa>0) ? (mgP_for_ratio/mgCa) : NaN;
-      relCaP.value = Number.isFinite(ratioPCa) ? ('1 : ' + f2(ratioPCa)) : '';
+      const ratioCaP = (Number.isFinite(mgP_for_ratio) && Number.isFinite(mgCa) && mgP_for_ratio>0) ? (mgCa/mgP_for_ratio) : NaN;
+      relCaP.value = Number.isFinite(ratioCaP) ? (f2(ratioCaP) + ' : 1') : '';
 
       // Osmolaridade estimada
       const A_g_L = (V_L>0) ? (gAA / V_L) : NaN;
